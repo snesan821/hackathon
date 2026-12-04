@@ -23,7 +23,7 @@ const isPublicRoute = createRouteMatcher([
   '/api/webhooks(.*)',
 ])
 
-export default clerkMiddleware(async (auth, req) => {
+const liveMiddleware = clerkMiddleware(async (auth, req) => {
   // Always allow public routes
   if (isPublicRoute(req)) {
     return NextResponse.next()
@@ -45,6 +45,20 @@ export default clerkMiddleware(async (auth, req) => {
 
   return NextResponse.next()
 })
+
+const isApiRoute = createRouteMatcher(['/api(.*)', '/trpc(.*)'])
+
+export default function middleware(...args: Parameters<typeof liveMiddleware>) {
+  const [request] = args
+  if (process.env.RALLYPOINT_MOCK_MODE !== 'true') return liveMiddleware(...args)
+
+  if (isApiRoute(request) || !['GET', 'HEAD'].includes(request.method)) {
+    return new NextResponse(null, { status: 404 })
+  }
+
+  if (request.nextUrl.pathname === '/demo') return NextResponse.next()
+  return NextResponse.redirect(new URL('/demo', request.url), 307)
+}
 
 export const config = {
   matcher: [

@@ -36,23 +36,25 @@ interface CivicItemCardProps {
   item: CivicItemCardData
   onEngage?: (action: EngagementAction) => Promise<void>
   className?: string
+  readOnly?: boolean
 }
 
-export function CivicItemCard({ item, onEngage, className }: CivicItemCardProps) {
+export function CivicItemCard({ item, onEngage, className, readOnly = false }: CivicItemCardProps) {
   const primaryCategory = item.categories[0]
   const jurisdiction = item.jurisdictionTags[0] || 'Unknown'
+  const heading = <h3 className="mb-2 line-clamp-2 text-xl font-bold text-slate-900 group-hover/title:text-orange-600">{item.title}</h3>
 
   return (
     <article
       className={cn(
         'group relative overflow-hidden rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-all',
-        'hover:shadow-lg hover:scale-[1.02] hover:-translate-y-1',
+        !readOnly && 'hover:shadow-lg hover:scale-[1.02] hover:-translate-y-1',
         className
       )}
     >
       {/* Top metadata row */}
       <div className="mb-3 flex flex-wrap items-center gap-2">
-        {primaryCategory && <CategoryBadge category={primaryCategory} size="sm" />}
+        {primaryCategory && <CategoryBadge category={primaryCategory} size="sm" showIcon={!readOnly} />}
 
         <div className="flex items-center gap-2 text-xs text-slate-600">
           <span className="rounded bg-slate-100 px-2 py-0.5 font-medium">
@@ -63,7 +65,7 @@ export function CivicItemCard({ item, onEngage, className }: CivicItemCardProps)
           </span>
         </div>
 
-        {item.status === 'ACTIVE' && (
+        {!readOnly && item.status === 'ACTIVE' && (
           <span className="ml-auto flex items-center gap-1 text-xs font-medium text-green-600">
             <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
               <path
@@ -78,14 +80,12 @@ export function CivicItemCard({ item, onEngage, className }: CivicItemCardProps)
       </div>
 
       {/* Title */}
-      <Link
+      {readOnly ? heading : <Link
         href={`/issues/${item.slug}`}
         className="group/title block"
       >
-        <h3 className="mb-2 line-clamp-2 text-xl font-bold text-slate-900 group-hover/title:text-orange-600">
-          {item.title}
-        </h3>
-      </Link>
+        {heading}
+      </Link>}
 
       {/* Summary */}
       <p className="mb-4 line-clamp-3 text-sm leading-relaxed text-slate-600">
@@ -111,7 +111,7 @@ export function CivicItemCard({ item, onEngage, className }: CivicItemCardProps)
       )}
 
       {/* Quick actions */}
-      <div className="flex items-center justify-between border-t border-slate-100 pt-4">
+      {!readOnly && <div className="flex items-center justify-between border-t border-slate-100 pt-4">
         <QuickActions
           civicItemId={item.id}
           civicItemSlug={item.slug}
@@ -137,10 +137,10 @@ export function CivicItemCard({ item, onEngage, className }: CivicItemCardProps)
             <span>{item.commentCount}</span>
           </Link>
         )}
-      </div>
+      </div>}
 
       {/* Online signature indicator */}
-      {item.allowsOnlineSignature && (
+      {!readOnly && item.allowsOnlineSignature && (
         <div className="absolute right-3 top-3 rounded-full bg-green-100 px-2.5 py-1 text-xs font-medium text-green-700">
           Sign online
         </div>

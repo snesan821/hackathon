@@ -33,7 +33,9 @@ function createRedisClient(): Redis {
   })
 
   // Try to connect but don't block if it fails
-  client.connect().catch(() => {})
+  if (process.env.RALLYPOINT_MOCK_MODE !== 'true') {
+    client.connect().catch(() => {})
+  }
 
   return client
 }

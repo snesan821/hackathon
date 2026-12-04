@@ -14,14 +14,16 @@ export default function RootLayout({
 }: {
   children: React.ReactNode
 }) {
-  return (
-    <ClerkProvider>
-      <html lang="en">
-        <body className={inter.className}>
-          {children}
-          <Toaster />
-        </body>
-      </html>
-    </ClerkProvider>
+  const document = (
+    <html lang="en">
+      <body className={inter.className}>
+        {children}
+        <Toaster />
+      </body>
+    </html>
   )
+
+  return process.env.RALLYPOINT_MOCK_MODE === 'true'
+    ? document
+    : <ClerkProvider>{document}</ClerkProvider>
 }
