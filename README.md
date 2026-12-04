@@ -24,6 +24,8 @@ The full app uses location and interests to personalize an issue feed. Residents
 
 For the full app, copy [.env.example](.env.example) to `.env`. Configure PostgreSQL, Redis, and Clerk. Use `corepack pnpm run prisma:push` on a local database, then run `corepack pnpm run dev`. AI summaries and moderation use an Anthropic key.
 
+The optional TinyFish seed script resets the configured database. With `TINYFISH_API_KEY` blank, the script uses bundled civic data.
+
 ## Stack
 
 TypeScript, Next.js, React, Tailwind CSS, Prisma, PostgreSQL, Redis, Clerk, and the Anthropic SDK.
