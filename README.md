@@ -16,7 +16,7 @@ corepack pnpm install --frozen-lockfile
 corepack pnpm run dev:mock
 ```
 
-Open [the local issue browser](http://127.0.0.1:3000/demo) and filter the sample proposals by location. The demo is read-only and runs without service keys.
+Open the local URL printed by Next.js. It redirects to `/demo`, where you can filter the sample proposals by location. The demo is read-only and runs without service keys.
 
 ## How it works
 
