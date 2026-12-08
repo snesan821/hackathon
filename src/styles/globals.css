@@ -4,56 +4,119 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --background: 214 17% 93%;
+    --foreground: 216 19% 7%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 216 19% 7%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 221.2 83.2% 53.3%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
-    --radius: 0.5rem;
+    --popover-foreground: 216 19% 7%;
+    --primary: 22 100% 55%;
+    --primary-foreground: 216 19% 7%;
+    --secondary: 216 14% 93%;
+    --secondary-foreground: 216 19% 12%;
+    --muted: 216 14% 93%;
+    --muted-foreground: 216 10% 35%;
+    --accent: 216 14% 93%;
+    --accent-foreground: 216 19% 12%;
+    --destructive: 357 72% 42%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 216 14% 86%;
+    --input: 216 14% 80%;
+    --ring: 22 100% 45%;
+    --radius: 0.25rem;
   }
 
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 217.2 91.2% 59.8%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 224.3 76.3% 48%;
-  }
-}
-
-@layer base {
   * {
     @apply border-border;
   }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
   body {
-    @apply bg-background text-foreground;
+    @apply bg-board font-sans text-ink-950 antialiased;
+    font-feature-settings: 'ss01' on;
+  }
+
+  :focus-visible {
+    outline: 2px solid theme('colors.ink.950');
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px theme('colors.signal.400');
+  }
+
+  ::selection {
+    background: theme('colors.stock.jobs');
+    color: theme('colors.ink.950');
+  }
+}
+
+@layer components {
+  /* Archivo's width axis: 62 is extra condensed, 75 condensed, 87 semi condensed. */
+  .wdth-62 {
+    font-variation-settings: 'wdth' 62;
+  }
+  .wdth-75 {
+    font-variation-settings: 'wdth' 75;
+  }
+  .wdth-87 {
+    font-variation-settings: 'wdth' 87;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .kicker {
+    @apply text-[0.6875rem] font-semibold uppercase tracking-[0.14em];
+  }
+
+  /* A row of perforations, drawn as a crisp one-pixel dash. */
+  .perforation {
+    background-image: linear-gradient(to right, currentColor 50%, transparent 0);
+    background-size: 7px 1px;
+    background-repeat: repeat-x;
+    height: 1px;
+  }
+  .perforation-y {
+    background-image: linear-gradient(to bottom, currentColor 50%, transparent 0);
+    background-size: 1px 7px;
+    background-repeat: repeat-y;
+    width: 1px;
+  }
+
+  /* The ragged edge left when a tab is torn off. */
+  .torn-top {
+    clip-path: polygon(0 6px, 6% 1px, 12% 5px, 19% 0, 26% 5px, 33% 1px, 40% 6px, 47% 2px, 54% 6px, 61% 0, 68% 5px, 75% 1px, 82% 6px, 89% 2px, 95% 5px, 100% 1px, 100% 100%, 0 100%);
+  }
+
+  .stagger > * {
+    animation: rise 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  }
+  .stagger > *:nth-child(2) { animation-delay: 50ms; }
+  .stagger > *:nth-child(3) { animation-delay: 100ms; }
+  .stagger > *:nth-child(4) { animation-delay: 150ms; }
+  .stagger > *:nth-child(5) { animation-delay: 200ms; }
+  .stagger > *:nth-child(6) { animation-delay: 250ms; }
+  .stagger > *:nth-child(7) { animation-delay: 300ms; }
+  .stagger > *:nth-child(n + 8) { animation-delay: 350ms; }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
   }
 }
