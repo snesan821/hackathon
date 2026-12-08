@@ -34,7 +34,7 @@ All tools are read-only except `watch`, `unwatch` and `check_updates`, which onl
 
 ### Install surfaces
 
-- **Claude Code plugin** (MCP server, skill, `/rallypoint:brief` command, session hook): `claude plugin marketplace add snesan821/hackathonrallypoint` then `claude plugin install rallypoint@rallypoint`.
+- **Claude Code plugin** (MCP server, skill, `/rallypoint:brief` command, session hook): `claude plugin install rallypoint --marketplace snesan821/hackathonrallypoint` (older Claude Code: `claude plugin marketplace add snesan821/hackathonrallypoint`, then `claude plugin install rallypoint@rallypoint`).
 - **Any MCP client** after a clone: `node plugins/rallypoint/server/rallypoint-mcp.mjs`. One-line adds for Claude Code (`claude mcp add`), Codex (`codex mcp add`), Cursor and VS Code JSON.
 - **Opening this repo** in Claude Code picks up the project `.mcp.json` automatically.
 - The server is one bundled file with no runtime dependencies, built from `mcp/src` with esbuild. CI rebuilds it and fails if the committed bundle is stale.
