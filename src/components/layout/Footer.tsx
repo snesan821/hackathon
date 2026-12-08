@@ -18,9 +18,6 @@ export function Footer() {
         <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
           <div className="max-w-sm">
             <Logo tone="light" />
-            <p className="mt-4 text-sm leading-relaxed text-white/70">
-              What Tempe, Phoenix and Maricopa County are deciding, in plain words, with a clear way to take part before the deadline.
-            </p>
           </div>
           <nav aria-label="Footer">
             <ul className="grid grid-cols-2 gap-x-10 gap-y-1 text-sm">

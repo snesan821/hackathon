@@ -16,11 +16,12 @@ const SAMPLE_TORN = [
   { slug: 'tempe-library-sundays', label: 'Add your support', daysAgo: 3 },
   { slug: 'tempe-apache-housing', label: 'Save it to your wall', daysAgo: 4 },
   { slug: 'tempe-rural-bike-lanes', label: 'See the street design', daysAgo: 6 },
-  { slug: 'tempe-library-sundays', label: 'Email the council', daysAgo: 9 },
+  { slug: 'phoenix-water-rates-2027', label: 'Compare the rate options', daysAgo: 9 },
   { slug: 'phoenix-evening-buses', label: 'Share with riders you know', daysAgo: 12 },
 ]
 const FOLLOWING = ['tempe-apache-housing', 'phoenix-heat-workers', 'maricopa-shade-stops', 'tempe-rural-bike-lanes']
-const ACTIVE_DAYS = [true, true, false, true, true, false, true, true, true, false, false, true, true, true]
+/** Day 13 is two weeks ago, day 0 is today: a day is active when a sample step happened on it. */
+const ACTIVE_DAYS = Array.from({ length: 14 }, (_, index) => SAMPLE_TORN.some((tab) => tab.daysAgo === 13 - index))
 
 export default function DemoWallPage() {
   const now = new Date()
@@ -54,7 +55,7 @@ export default function DemoWallPage() {
       <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <h1 className="font-display wdth-62 text-display-lg font-black uppercase text-ink-950">Your wall</h1>
-          <p className="mt-3 max-w-xl text-[1.0625rem] leading-relaxed text-ink-700">Every step you take comes off a flyer and lands here.</p>
+          <p className="mt-3 max-w-xl text-[1.0625rem] leading-relaxed text-ink-700">The steps you have taken, newest first.</p>
         </div>
         <div className="rounded-[4px] bg-ink-950 px-6 py-5 text-white lg:min-w-[22rem]">
           <p className="flex items-baseline gap-3">
@@ -62,7 +63,7 @@ export default function DemoWallPage() {
             <span className="text-base font-semibold">steps in the last two weeks</span>
           </p>
           <p className="mt-2 text-sm text-white/70">
-            Following {FOLLOWING.length} items · active {activeDays} of the last 14 days · no deadlines missed
+            Following {FOLLOWING.length} items · no deadlines missed
           </p>
         </div>
       </header>

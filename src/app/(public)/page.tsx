@@ -5,7 +5,7 @@ import { CommandLine } from '@/components/demo/CommandLine'
 import { HowItWorks } from '@/components/landing/HowItWorks'
 import { PinnedFlyer } from '@/components/landing/PinnedFlyer'
 import { CIVIC_CATEGORIES } from '@/constants/categories'
-import { PLACES, formatDay, formatTime, getDataset, getItem, upcomingDeadlines } from '@/data/civic'
+import { formatDay, formatTime, getDataset, getItem, upcomingDeadlines } from '@/data/civic'
 import { PLUGIN_INSTALL } from '@/lib/demo/agent'
 import { boardHref, isMockMode } from '@/lib/demo/mode'
 import { cn } from '@/lib/utils/cn'
@@ -33,13 +33,6 @@ export default function LandingPage() {
     .filter((item): item is NonNullable<typeof item> => Boolean(item))
 
   const tempeNext = upcomingDeadlines({ place: 'Tempe', days: 14 }, now)[0]
-
-  const facts = [
-    { value: String(PLACES.length), label: 'places on one board' },
-    { value: String(CIVIC_CATEGORIES.length), label: 'topics, each its own color' },
-    { value: '8', label: 'tools your agent can call' },
-    { value: '0', label: 'keys or accounts for the demo' },
-  ]
 
   const categoryCounts = new Map<string, number>()
   for (const item of data.items) for (const category of item.categories) categoryCounts.set(category, (categoryCounts.get(category) ?? 0) + 1)
@@ -94,28 +87,10 @@ export default function LandingPage() {
                 />
               ))}
             </div>
-            <p className="mt-6 text-center text-xs text-white/65 lg:text-right">From the demo board, sample data.</p>
+            <p className="mt-6 text-center text-xs text-white/70 lg:text-right">From the demo board, sample data.</p>
           </div>
         </div>
 
-        <dl className="relative border-t border-white/10">
-          <div className="mx-auto grid max-w-[1180px] grid-cols-2 lg:grid-cols-4">
-            {facts.map((fact, index) => (
-              <div
-                key={fact.label}
-                className={cn(
-                  'flex flex-col-reverse px-5 py-6 sm:px-8 lg:px-10',
-                  index % 2 === 1 && 'border-l border-dashed border-white/15',
-                  index >= 2 && 'border-t border-dashed border-white/15 lg:border-t-0',
-                  index === 2 && 'lg:border-l'
-                )}
-              >
-                <dt className="mt-2 text-sm text-white/70">{fact.label}</dt>
-                <dd className="font-display wdth-62 tabular text-5xl font-black leading-none text-white">{fact.value}</dd>
-              </div>
-            ))}
-          </div>
-        </dl>
       </section>
 
       <section id="how" aria-labelledby="how-heading" className="mx-auto w-full max-w-[1180px] scroll-mt-20 px-5 py-16 sm:px-8 md:py-24 lg:px-10">
@@ -176,14 +151,13 @@ export default function LandingPage() {
                 <li key={category.value}>
                   <Link
                     href={boardHref('category=' + category.value)}
-                    className={cn(
-                      'inline-flex h-10 items-center gap-2 rounded-[3px] px-3.5 text-sm font-semibold text-ink-950 ring-1 ring-inset ring-ink-950/10 transition-transform hover:-translate-y-0.5',
-                      category.color
-                    )}
+                    className="inline-flex h-10 items-center gap-2 rounded-[3px] bg-paper px-3.5 text-sm font-semibold text-ink-950 shadow-paper ring-1 ring-inset ring-ink-950/10 transition-transform hover:-translate-y-0.5"
                   >
-                    {Icon && <Icon aria-hidden="true" className="h-4 w-4" strokeWidth={2.25} />}
+                    <span aria-hidden="true" className={cn('flex h-6 w-6 items-center justify-center rounded-[3px]', category.color)}>
+                      {Icon && <Icon className="h-3.5 w-3.5" strokeWidth={2.25} />}
+                    </span>
                     {category.label}
-                    {count > 0 && <span className="tabular text-ink-950/70">{count}</span>}
+                    {count > 0 && <span className="tabular text-ink-600">{count}</span>}
                   </Link>
                 </li>
               )

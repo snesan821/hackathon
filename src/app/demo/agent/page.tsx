@@ -16,7 +16,7 @@ export default function DemoAgentPage() {
       <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-8">
         <section aria-labelledby="transcript-heading" className="order-first lg:order-last">
           <h2 id="transcript-heading" className="font-display wdth-75 text-3xl font-extrabold text-ink-950">
-            A real session
+            A recorded session
           </h2>
           <div className="mt-4 overflow-hidden rounded-[4px] bg-ink-950 text-white shadow-lift">
             <div className="flex gap-3 border-b border-white/10 px-5 py-4">
@@ -25,7 +25,13 @@ export default function DemoAgentPage() {
               </span>
               <p className="text-[0.9375rem] leading-relaxed text-white">{TRANSCRIPT.prompt}</p>
             </div>
-            <ol className="space-y-1.5 border-b border-white/10 px-5 py-4" aria-label="Tool calls">
+            <details className="group border-b border-white/10">
+              <summary className="flex h-11 cursor-pointer list-none items-center gap-2 px-5 text-sm font-semibold text-white/75 hover:text-white">
+                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-signal-500" />
+                {TRANSCRIPT.calls.length} tool calls
+                <span aria-hidden="true" className="ml-auto text-white/55 transition-transform group-open:rotate-90">›</span>
+              </summary>
+            <ol className="space-y-1.5 px-5 pb-4" aria-label="Tool calls">
               {TRANSCRIPT.calls.map((call) => (
                 <li key={call} className="flex items-start gap-2 font-mono text-[0.75rem] leading-5 text-white/70">
                   <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-signal-500" />
@@ -35,6 +41,7 @@ export default function DemoAgentPage() {
                 </li>
               ))}
             </ol>
+            </details>
             <div className="flex gap-3 px-5 py-4">
               <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-signal-500 text-ink-950">
                 <Bot className="h-4 w-4" />

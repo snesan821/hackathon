@@ -81,7 +81,7 @@ export default async function DemoIssuePage({ params }: Props) {
 
           {headline && nextDays !== null && (
             <div id="deadline-card" className="relative z-10 self-end lg:-mb-[5.5rem] lg:rotate-[1.25deg]">
-              <div className="rounded-[4px] bg-paper shadow-pinned">
+              <div className="rounded-[4px] bg-paper shadow-lift lg:shadow-pinned">
                 <div className="px-5 pb-4 pt-5">
                   <p className="text-sm font-bold text-ink-950">{headline.label}</p>
                   <p className={cn('mt-2 font-display wdth-62 tabular font-black leading-[0.85]', nextDays <= 3 ? 'text-red-700' : 'text-ink-950')}>

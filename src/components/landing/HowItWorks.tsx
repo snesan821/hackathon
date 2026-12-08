@@ -30,7 +30,7 @@ export function HowItWorks({ now, itemHref, className }: { now: Date; itemHref: 
           {tempe.map((item) => {
             const next = nextAction(item, now)
             return (
-              <li key={item.slug} className="flex items-baseline justify-between gap-4 py-2.5">
+              <li key={item.slug} className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
                 <Link href={itemHref(item.slug)} className="text-[0.9375rem] font-semibold text-ink-950 hover:underline hover:decoration-signal-500 hover:decoration-2 hover:underline-offset-4">
                   {item.title}
                 </Link>
@@ -59,14 +59,10 @@ export function HowItWorks({ now, itemHref, className }: { now: Date; itemHref: 
         <Step n={3} title="Tear off the next step" text="Start small: read, save, share. Then comment, show up, or write to your representative." />
         {housing && (
           <>
-            <ol className="mt-5 flex flex-wrap gap-2" aria-label="Ways to take part, smallest first">
-              {housing.waysToTakePart.map((way, index) => (
-                <li key={way.label} className="inline-flex h-8 items-center gap-2 rounded-[3px] bg-board px-2.5 text-[0.8125rem] font-semibold text-ink-800">
-                  <span aria-hidden="true" className="tabular text-ink-500">{index + 1}</span>
-                  {way.label}
-                </li>
-              ))}
-            </ol>
+            <p className="mt-5 text-[0.9375rem] text-ink-700">
+              This item has <span className="font-semibold text-ink-950">{housing.waysToTakePart.length} ways to take part</span>, from reading the
+              summary to speaking at the hearing.
+            </p>
             <TearTabs className="-mx-6 mt-auto pt-6" tabs={cardTabs(housing, now)} />
           </>
         )}
@@ -87,7 +83,7 @@ function Step({ n, title, text }: { n: number; title: string; text: string }) {
       </span>
       <div>
         <h3 className="font-display wdth-75 text-2xl font-extrabold leading-tight text-ink-950">{title}</h3>
-        <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink-700">{text}</p>
+        <p className="mt-1.5 text-base leading-relaxed text-ink-700">{text}</p>
       </div>
     </div>
   )

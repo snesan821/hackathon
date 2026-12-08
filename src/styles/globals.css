@@ -37,7 +37,6 @@
 
   body {
     @apply bg-board font-sans text-ink-950 antialiased;
-    font-feature-settings: 'ss01' on;
   }
 
   :focus-visible {
@@ -72,7 +71,7 @@
   }
 
   .kicker {
-    @apply text-[0.6875rem] font-semibold uppercase tracking-[0.1em];
+    @apply text-xs font-semibold uppercase tracking-[0.08em];
   }
 
   /* A row of perforations, drawn as a crisp one-pixel dash. */

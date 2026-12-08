@@ -3,9 +3,9 @@ import { Search, SearchX } from 'lucide-react'
 import { CivicItemCard } from '@/components/civic/CivicItemCard'
 import { ChangeFeed } from '@/components/demo/ChangeFeed'
 import { MeetingsList } from '@/components/demo/MeetingsList'
+import { TopicSelect } from '@/components/demo/TopicSelect'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { CIVIC_CATEGORIES } from '@/constants/categories'
-import { CATEGORY_ICONS } from '@/components/civic/category-icons'
 import {
   PLACES,
   changesSoFar,
@@ -58,7 +58,7 @@ export default async function DemoBoardPage({ searchParams }: { searchParams: Pr
 
   const chip = (active: boolean) =>
     cn(
-      'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[3px] px-3 text-sm font-semibold transition-colors',
+      'inline-flex h-9 shrink-0 items-center gap-1.5 rounded-[3px] px-2.5 text-sm font-semibold transition-colors sm:px-3',
       active ? 'bg-ink-950 text-white' : 'bg-paper text-ink-800 ring-1 ring-inset ring-ink-950/10 hover:ring-ink-950/30'
     )
 
@@ -68,7 +68,7 @@ export default async function DemoBoardPage({ searchParams }: { searchParams: Pr
         <div>
           <h1 className="font-display wdth-62 text-display-lg font-black uppercase text-ink-950">What&rsquo;s on the board</h1>
           <p className="mt-3 max-w-xl text-[1.0625rem] leading-relaxed text-ink-700">
-            <span className="tabular font-semibold text-ink-950">{all.length} open items</span> in Tempe, Phoenix and Maricopa County.{' '}
+            <span className="tabular font-semibold text-ink-950">{all.length} open items.</span>{' '}
             <span className="tabular font-semibold text-red-700">{closingSoon} close within 5 days.</span>
           </p>
         </div>
@@ -94,7 +94,7 @@ export default async function DemoBoardPage({ searchParams }: { searchParams: Pr
 
       <nav aria-label="Filter by place" className="flex flex-wrap gap-2">
         <Link href={hrefWith(current, { place: undefined })} aria-current={!place ? 'page' : undefined} className={chip(!place)}>
-          All places
+          All<span className="hidden sm:inline">&nbsp;places</span>
         </Link>
         {PLACES.map((entry) => (
           <Link key={entry} href={hrefWith(current, { place: entry })} aria-current={place === entry ? 'page' : undefined} className={chip(place === entry)}>
@@ -102,12 +102,14 @@ export default async function DemoBoardPage({ searchParams }: { searchParams: Pr
           </Link>
         ))}
       </nav>
-      <nav
-        aria-label="Filter by topic"
-        className="scrollbar-none -mx-5 mt-2.5 flex gap-2 overflow-x-auto px-5 pb-1 pr-12 [mask-image:linear-gradient(to_right,#000_calc(100%-3rem),transparent)] sm:mx-0 sm:flex-wrap sm:px-0 sm:[mask-image:none]"
-      >
+      <TopicSelect
+        className="mt-3 sm:hidden"
+        options={categories.map(({ meta, count }) => ({ value: meta.value, label: meta.label, count }))}
+        value={category}
+        baseQuery={new URLSearchParams(Object.entries({ place, q }).filter((entry): entry is [string, string] => Boolean(entry[1]))).toString()}
+      />
+      <nav aria-label="Filter by topic" className="mt-3 hidden flex-wrap gap-1.5 sm:flex">
         {categories.map(({ meta, count }) => {
-          const Icon = CATEGORY_ICONS[meta.icon]
           const active = category === meta.value
           return (
             <Link
@@ -115,14 +117,13 @@ export default async function DemoBoardPage({ searchParams }: { searchParams: Pr
               href={hrefWith(current, { category: active ? undefined : meta.value })}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'inline-flex h-8 shrink-0 items-center gap-1.5 rounded-[3px] px-2.5 text-[0.8125rem] font-semibold transition-colors',
-                active ? cn(meta.color, 'text-ink-950 ring-2 ring-inset ring-ink-950') : 'text-ink-700 hover:bg-paper'
+                'inline-flex h-8 shrink-0 items-center gap-2 rounded-[3px] px-2.5 text-[0.8125rem] font-semibold transition-colors',
+                active ? 'bg-ink-950 text-white' : 'text-ink-700 hover:bg-paper'
               )}
             >
               <span aria-hidden="true" className={cn('h-2.5 w-2.5 rounded-[2px] ring-1 ring-inset ring-ink-950/15', meta.color)} />
-              {Icon && <Icon aria-hidden="true" className="h-3.5 w-3.5 opacity-70" />}
               {meta.label}
-              <span className="tabular text-ink-500">{count}</span>
+              <span className={cn('tabular', active ? 'text-white/70' : 'text-ink-500')}>{count}</span>
             </Link>
           )
         })}

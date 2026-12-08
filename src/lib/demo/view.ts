@@ -47,6 +47,9 @@ export function urgencyTone(days: number): TearTab['tone'] {
   return 'default'
 }
 
+/** Keeps short phrases like "in 2 days" on one line. */
+const nowrap = (text: string) => text.replace(/ /g, '\u{a0}')
+
 /** The two tabs at the bottom of a flyer: the next step, and when it closes. */
 export function cardTabs(item: CivicItem, now: Date = new Date()): TearTab[] {
   const next = nextAction(item, now)
@@ -57,6 +60,6 @@ export function cardTabs(item: CivicItem, now: Date = new Date()): TearTab[] {
   const days = daysUntil(next.due, now)
   return [
     { kicker: 'Next step', value: next.label },
-    { kicker: 'Closes', value: formatDay(next.due) + ' · ' + formatDaysLeft(days), tone: urgencyTone(days) },
+    { kicker: 'Closes', value: nowrap(formatDay(next.due)) + ' · ' + nowrap(formatDaysLeft(days)), tone: urgencyTone(days) },
   ]
 }

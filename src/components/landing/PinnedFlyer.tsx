@@ -3,24 +3,18 @@ import { CategoryBadge, categoryStock } from '@/components/civic/CategoryBadge'
 import { daysUntil, formatDay, formatDaysLeft, nextAction, type CivicItem } from '@/data/civic'
 import { cn } from '@/lib/utils/cn'
 
-/** A compact flyer pinned to the hero board. With tornTab, its last tab has already been taken. */
-export function PinnedFlyer({ item, now, href, className, tornTab = false }: {
-  item: CivicItem
-  now: Date
-  href: string
-  className?: string
-  tornTab?: boolean
-}) {
+/** A compact flyer pinned to the hero board. */
+export function PinnedFlyer({ item, now, href, className }: { item: CivicItem; now: Date; href: string; className?: string }) {
   const next = nextAction(item, now)
   const days = next?.due ? daysUntil(next.due, now) : null
   const tabs = [
     { kicker: 'Next step', value: next?.label ?? 'Read the summary' },
-    { kicker: 'Closes', value: next?.due && days !== null ? formatDay(next.due) + ' · ' + formatDaysLeft(days) : 'Open' },
+    { kicker: 'Closes', value: next?.due && days !== null ? formatDay(next.due).replace(/ /g, '\u{a0}') + ' · ' + formatDaysLeft(days).replace(/ /g, '\u{a0}') : 'Open' },
   ]
   return (
     <article
       className={cn(
-        'relative w-full max-w-[22rem] text-ink-950 [filter:drop-shadow(0_20px_28px_rgba(0,0,0,0.42))_drop-shadow(0_2px_3px_rgba(0,0,0,0.3))]',
+        'relative w-full max-w-[22rem] rounded-[4px] bg-paper text-ink-950 shadow-pinned',
         className
       )}
     >
@@ -43,14 +37,14 @@ export function PinnedFlyer({ item, now, href, className, tornTab = false }: {
         </div>
         <div aria-hidden="true" className="perforation text-ink-300" />
       </div>
-      <dl className={cn('grid', tornTab ? 'grid-cols-[1fr_1fr_0.55fr]' : 'grid-cols-2')}>
+      <dl className="grid grid-cols-2">
         {tabs.map((tab, index) => (
           <div
             key={tab.kicker}
             className={cn(
               'bg-paper px-4 py-3',
               index === 0 && 'rounded-bl-[4px]',
-              index === 1 && !tornTab && 'rounded-br-[4px]',
+              index === 1 && 'rounded-br-[4px]',
               index > 0 && 'border-l border-dashed border-ink-300'
             )}
           >
@@ -65,11 +59,6 @@ export function PinnedFlyer({ item, now, href, className, tornTab = false }: {
             </dd>
           </div>
         ))}
-        {tornTab && (
-          <div aria-hidden="true">
-            <div className="torn-top h-2.5 rotate-180 bg-paper" />
-          </div>
-        )}
       </dl>
     </article>
   )
