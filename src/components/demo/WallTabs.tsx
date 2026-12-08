@@ -1,0 +1,50 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import Link from 'next/link'
+import { cn } from '@/lib/utils/cn'
+import { readWall, type TornTab } from './TakePart'
+
+export interface WallTab extends TornTab {
+  stock: string
+  when: string
+}
+
+const tilt = ['-rotate-[1.2deg]', 'rotate-[0.8deg]', '-rotate-[0.4deg]', 'rotate-[1.4deg]', '-rotate-[0.9deg]']
+
+/** Torn-off tabs pinned to the wall: the sample history plus anything torn in this browser. */
+export function WallTabs({ sample, stocks }: { sample: WallTab[]; stocks: Record<string, string> }) {
+  const [mine, setMine] = useState<WallTab[]>([])
+
+  useEffect(() => {
+    setMine(
+      readWall()
+        .reverse()
+        .map((tab) => ({ ...tab, stock: stocks[tab.slug] ?? 'bg-stock-other', when: 'Just now' }))
+    )
+  }, [stocks])
+
+  const tabs = [...mine, ...sample]
+
+  return (
+    <ul className="stagger grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 xl:grid-cols-5">
+      {tabs.map((tab, index) => (
+        <li
+          key={tab.slug + tab.label + index}
+          className={cn('relative [filter:drop-shadow(0_1px_1px_rgba(15,18,22,0.12))_drop-shadow(0_6px_10px_rgba(15,18,22,0.10))]', tilt[index % tilt.length])}
+        >
+          <span aria-hidden="true" className="absolute -top-1.5 left-1/2 z-10 h-3 w-3 -translate-x-1/2 rounded-full bg-signal-500 shadow-[0_1px_2px_rgba(0,0,0,0.35)] ring-2 ring-paper" />
+          <Link
+            href={'/demo/issues/' + tab.slug}
+            className="torn-top block h-full rounded-b-[3px] bg-paper px-4 pb-4 pt-5 transition-transform hover:-translate-y-0.5"
+          >
+            <span aria-hidden="true" className={cn('mb-3 block h-1.5 w-10 rounded-full', tab.stock)} />
+            <span className="block text-[0.9375rem] font-semibold leading-snug text-ink-950">{tab.label}</span>
+            <span className="mt-1 block text-sm leading-snug text-ink-600">{tab.title}</span>
+            <span className="kicker mt-3 block text-ink-500">{tab.when}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}

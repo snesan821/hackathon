@@ -48,6 +48,9 @@ const liveMiddleware = clerkMiddleware(async (auth, req) => {
 
 const isApiRoute = createRouteMatcher(['/api(.*)', '/trpc(.*)'])
 
+// Pages that work on bundled sample data. Everything else redirects to the demo board.
+const isMockPage = createRouteMatcher(['/', '/about', '/community', '/demo', '/demo/(.*)'])
+
 export default function middleware(...args: Parameters<typeof liveMiddleware>) {
   const [request] = args
   if (process.env.RALLYPOINT_MOCK_MODE !== 'true') return liveMiddleware(...args)
@@ -56,7 +59,7 @@ export default function middleware(...args: Parameters<typeof liveMiddleware>) {
     return new NextResponse(null, { status: 404 })
   }
 
-  if (request.nextUrl.pathname === '/demo') return NextResponse.next()
+  if (isMockPage(request)) return NextResponse.next()
   return NextResponse.redirect(new URL('/demo', request.url), 307)
 }
 
