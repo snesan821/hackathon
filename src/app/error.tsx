@@ -1,66 +1,39 @@
 'use client'
 
 import { useEffect } from 'react'
-import { AlertTriangle } from 'lucide-react'
+import Link from 'next/link'
+import { Logo } from '@/components/brand/Logo'
 
-export default function Error({
-  error,
-  reset,
-}: {
-  error: Error & { digest?: string }
-  reset: () => void
-}) {
+export default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {
   useEffect(() => {
-    // Log the error to an error reporting service
     console.error('Global error boundary caught:', error)
   }, [error])
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-      <div className="w-full max-w-md text-center">
-        <div className="mb-6 flex justify-center">
-          <div className="rounded-full bg-red-100 p-4">
-            <AlertTriangle className="h-12 w-12 text-red-600" />
-          </div>
-        </div>
-
-        <h1 className="mb-3 text-2xl font-bold text-slate-900">
-          Something went wrong
-        </h1>
-
-        <p className="mb-6 text-slate-600">
-          We encountered an unexpected error. This has been logged and we'll look into it.
-        </p>
-
-        {error.digest && (
-          <p className="mb-6 text-xs text-slate-500">
-            Error ID: {error.digest}
+    <main id="main" className="flex min-h-screen flex-col items-center justify-center bg-board px-5 py-16">
+      <Link href="/" aria-label="RallyPoint home" className="mb-10">
+        <Logo />
+      </Link>
+      <div role="alert" className="w-full max-w-md rounded-[4px] bg-paper shadow-lift ring-1 ring-ink-950/[0.06]">
+        <div aria-hidden="true" className="h-2 rounded-t-[4px] bg-stock-safety" />
+        <div className="px-7 pb-7 pt-6">
+          <p className="kicker text-ink-600">Something went wrong</p>
+          <h1 className="mt-2 font-display wdth-62 text-5xl font-black uppercase leading-[0.9] text-ink-950">This page did not load</h1>
+          <p className="mt-4 text-[0.9375rem] leading-relaxed text-ink-700">
+            Nothing you did caused this. Try again, and if it keeps happening, come back in a few minutes.
           </p>
-        )}
-
-        <div className="flex flex-col gap-3">
-          <button
-            onClick={reset}
-            className="w-full rounded-lg bg-orange-600 px-6 py-3 font-medium text-white hover:bg-orange-700"
-          >
+          {error.digest && <p className="tabular mt-4 text-xs text-ink-600">Error ID: {error.digest}</p>}
+        </div>
+        <div aria-hidden="true" className="perforation text-ink-300" />
+        <div className="grid grid-cols-2">
+          <button type="button" onClick={reset} className="flex h-14 items-center justify-center text-sm font-bold text-ink-950 hover:bg-signal-50">
             Try again
           </button>
-
-          <a
-            href="/feed"
-            className="w-full rounded-lg border border-slate-300 bg-white px-6 py-3 font-medium text-slate-700 hover:bg-slate-50"
-          >
-            Return to Home
-          </a>
+          <Link href="/" className="flex h-14 items-center justify-center border-l border-dashed border-ink-300 text-sm font-semibold text-ink-700 hover:bg-ink-50">
+            Home page
+          </Link>
         </div>
-
-        <p className="mt-6 text-sm text-slate-500">
-          If this problem persists, please{' '}
-          <a href="mailto:support@rallypoint.local" className="text-orange-600 hover:text-orange-700">
-            contact support
-          </a>
-        </p>
       </div>
-    </div>
+    </main>
   )
 }

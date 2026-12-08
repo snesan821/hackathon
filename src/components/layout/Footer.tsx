@@ -1,124 +1,51 @@
 import Link from 'next/link'
+import { Logo } from '@/components/brand/Logo'
+import { isMockMode } from '@/lib/demo/mode'
+
+const TEAM = ['Sri Nesan', 'George J.', 'Allan Binu', 'Kaustav Kalra']
 
 export function Footer() {
+  const mock = isMockMode()
+  const links = [
+    { href: mock ? '/demo' : '/discover', label: mock ? 'The board' : 'Discover' },
+    { href: '/about', label: 'How it works' },
+    { href: '/community', label: 'Community' },
+    ...(mock ? [{ href: '/demo/agent', label: 'Connect your agent' }] : []),
+  ]
   return (
-    <footer className="border-t border-slate-200 bg-white">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid gap-8 md:grid-cols-4">
-          {/* Brand */}
-          <div className="md:col-span-1">
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-600">
-                <svg
-                  className="h-5 w-5 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                  />
-                </svg>
-              </div>
-              <span className="text-xl font-bold text-slate-900">RallyPoint</span>
-            </div>
-            <p className="mt-3 text-sm text-slate-600">
-              Built for civic engagement
+    <footer className="bg-ink-950 text-white">
+      <div className="mx-auto max-w-[1180px] px-5 py-12 sm:px-8 lg:px-10">
+        <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
+          <div className="max-w-sm">
+            <Logo tone="light" />
+            <p className="mt-4 text-sm leading-relaxed text-white/70">
+              What Tempe, Phoenix and Maricopa County are deciding, in plain words, with a clear way to take part before the deadline.
             </p>
           </div>
-
-          {/* Product */}
-          <div>
-            <h3 className="mb-3 text-sm font-semibold text-slate-900">Product</h3>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/discover" className="text-slate-600 hover:text-slate-900">
-                  Discover Issues
-                </Link>
-              </li>
-              <li>
-                <Link href="/community" className="text-slate-600 hover:text-slate-900">
-                  Community
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className="text-slate-600 hover:text-slate-900">
-                  How It Works
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Resources */}
-          <div>
-            <h3 className="mb-3 text-sm font-semibold text-slate-900">Resources</h3>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/about" className="text-slate-600 hover:text-slate-900">
-                  About
-                </Link>
-              </li>
-              <li>
-                <Link href="/privacy" className="text-slate-600 hover:text-slate-900">
-                  Privacy Policy
-                </Link>
-              </li>
-              <li>
-                <Link href="/terms" className="text-slate-600 hover:text-slate-900">
-                  Terms of Service
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Connect */}
-          <div>
-            <h3 className="mb-3 text-sm font-semibold text-slate-900">Connect</h3>
-            <ul className="space-y-2 text-sm">
-              <li>
-                <Link href="/contact" className="text-slate-600 hover:text-slate-900">
-                  Contact Us
-                </Link>
-              </li>
+          <nav aria-label="Footer">
+            <ul className="grid grid-cols-2 gap-x-10 gap-y-1 text-sm">
+              {links.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="inline-flex h-10 items-center font-medium text-white/80 hover:text-white">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
               <li>
                 <a
-                  href="https://github.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-slate-600 hover:text-slate-900"
+                  href="https://github.com/snesan821/hackathonrallypoint"
+                  className="inline-flex h-10 items-center font-medium text-white/80 hover:text-white"
                 >
-                  GitHub
-                </a>
-              </li>
-              <li>
-                <a
-                  href="https://twitter.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-slate-600 hover:text-slate-900"
-                >
-                  Twitter
+                  Source on GitHub
                 </a>
               </li>
             </ul>
-          </div>
+          </nav>
         </div>
-
-        {/* Bottom */}
-        <div className="mt-12 border-t border-slate-200 pt-8 text-center text-sm text-slate-600">
-          <p>
-            &copy; {new Date().getFullYear()} RallyPoint. Built for civic participation.
-          </p>
-        </div>
+        <div aria-hidden="true" className="perforation mt-10 text-white/20" />
+        <p className="mt-6 text-sm leading-relaxed text-white/60">
+          Built at ASU&rsquo;s Claude Builder Club Hackathon, March 2026, by {TEAM.slice(0, -1).join(', ')} and {TEAM[TEAM.length - 1]}.
+        </p>
       </div>
     </footer>
   )
