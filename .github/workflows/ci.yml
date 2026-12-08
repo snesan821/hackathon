@@ -22,3 +22,5 @@ jobs:
       - run: corepack pnpm run build
       - run: corepack pnpm run lint
       - run: corepack pnpm run type-check
+      - run: corepack pnpm run test
+      - run: corepack pnpm run mcp:check

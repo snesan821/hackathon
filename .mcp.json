@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "rallypoint": {
+      "command": "node",
+      "args": [
+        "plugins/rallypoint/server/rallypoint-mcp.mjs"
+      ]
+    }
+  }
+}
