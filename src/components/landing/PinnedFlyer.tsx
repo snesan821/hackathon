@@ -26,14 +26,14 @@ export function PinnedFlyer({ item, now, href, className }: { item: CivicItem; n
             <CategoryBadge category={item.categories[0]} size="sm" />
             <span className="kicker text-ink-500">{item.place}</span>
           </div>
-          <h3 className="mt-3 font-display wdth-75 text-[1.5rem] font-extrabold leading-[1.02]">
+          <h2 className="mt-3 font-display wdth-75 text-[1.5rem] font-extrabold leading-[1.02]">
             <Link
               href={href}
               className="after:absolute after:inset-0 after:content-[''] hover:underline hover:decoration-signal-500 hover:decoration-2 hover:underline-offset-4"
             >
               {item.title}
             </Link>
-          </h3>
+          </h2>
         </div>
         <div aria-hidden="true" className="perforation text-ink-300" />
       </div>

@@ -49,7 +49,7 @@ const liveMiddleware = clerkMiddleware(async (auth, req) => {
 const isApiRoute = createRouteMatcher(['/api(.*)', '/trpc(.*)'])
 
 // Pages that work on bundled sample data. Everything else redirects to the demo board.
-const isMockPage = createRouteMatcher(['/', '/about', '/community', '/demo', '/demo/(.*)'])
+const isMockPage = createRouteMatcher(['/', '/about', '/community', '/demo', '/demo/(.*)', '/robots.txt'])
 
 export default function middleware(...args: Parameters<typeof liveMiddleware>) {
   const [request] = args
