@@ -5,20 +5,13 @@ import { Toaster as Sonner } from 'sonner'
 export function Toaster() {
   return (
     <Sonner
-      position="top-right"
+      position="bottom-center"
       toastOptions={{
         classNames: {
-          toast:
-            'group toast group-[.toaster]:bg-white group-[.toaster]:text-slate-900 group-[.toaster]:border-slate-200 group-[.toaster]:shadow-lg',
-          description: 'group-[.toast]:text-slate-600',
-          actionButton:
-            'group-[.toast]:bg-orange-600 group-[.toast]:text-white',
-          cancelButton:
-            'group-[.toast]:bg-slate-100 group-[.toast]:text-slate-600',
-          error: 'group-[.toaster]:bg-red-50 group-[.toaster]:border-red-200',
-          success: 'group-[.toaster]:bg-green-50 group-[.toaster]:border-green-200',
-          warning: 'group-[.toaster]:bg-yellow-50 group-[.toaster]:border-yellow-200',
-          info: 'group-[.toaster]:bg-blue-50 group-[.toaster]:border-blue-200',
+          toast: 'group toast !rounded-[4px] !border-0 !bg-ink-950 !text-white !shadow-lift !font-sans',
+          description: '!text-white/75',
+          actionButton: '!bg-signal-500 !text-ink-950',
+          cancelButton: '!bg-white/10 !text-white',
         },
       }}
     />

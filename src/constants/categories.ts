@@ -12,7 +12,7 @@ export interface CategoryMeta {
   value: Category
   label: string
   icon: string // Lucide icon name
-  color: string // Tailwind color class
+  color: string // Tailwind background class for the category's paper stock
   description: string
 }
 
@@ -21,84 +21,84 @@ export const CIVIC_CATEGORIES: CategoryMeta[] = [
     value: 'HOUSING',
     label: 'Housing',
     icon: 'Home',
-    color: 'bg-blue-500',
+    color: 'bg-stock-housing',
     description: 'Rent control, affordable housing, tenant rights',
   },
   {
     value: 'EDUCATION',
     label: 'Education',
     icon: 'GraduationCap',
-    color: 'bg-purple-500',
+    color: 'bg-stock-education',
     description: 'School funding, curriculum, college affordability',
   },
   {
     value: 'TRANSIT',
     label: 'Transit',
     icon: 'Bus',
-    color: 'bg-green-500',
+    color: 'bg-stock-transit',
     description: 'Public transportation, bike lanes, walkability',
   },
   {
     value: 'PUBLIC_SAFETY',
     label: 'Public Safety',
     icon: 'Shield',
-    color: 'bg-red-500',
+    color: 'bg-stock-safety',
     description: 'Police, fire services, emergency response',
   },
   {
     value: 'HEALTHCARE',
     label: 'Healthcare',
     icon: 'Heart',
-    color: 'bg-pink-500',
+    color: 'bg-stock-health',
     description: 'Mental health, community health, access to care',
   },
   {
     value: 'JOBS',
     label: 'Jobs & Economy',
     icon: 'Briefcase',
-    color: 'bg-amber-500',
+    color: 'bg-stock-jobs',
     description: 'Employment, minimum wage, worker protections',
   },
   {
     value: 'ENVIRONMENT',
     label: 'Environment',
     icon: 'Leaf',
-    color: 'bg-emerald-500',
+    color: 'bg-stock-environment',
     description: 'Climate, conservation, sustainability',
   },
   {
     value: 'CIVIL_RIGHTS',
     label: 'Civil Rights',
     icon: 'Scale',
-    color: 'bg-indigo-500',
+    color: 'bg-stock-rights',
     description: 'Equity, discrimination, voting rights',
   },
   {
     value: 'CITY_SERVICES',
     label: 'City Services',
     icon: 'Building2',
-    color: 'bg-cyan-500',
+    color: 'bg-stock-services',
     description: 'Parks, utilities, waste management',
   },
   {
     value: 'BUDGET',
     label: 'Budget & Taxes',
     icon: 'DollarSign',
-    color: 'bg-yellow-500',
+    color: 'bg-stock-budget',
     description: 'Municipal budgets, taxes, fiscal policy',
   },
   {
     value: 'ZONING',
     label: 'Zoning & Development',
     icon: 'MapPin',
-    color: 'bg-orange-500',
+    color: 'bg-stock-zoning',
     description: 'Land use, construction, urban planning',
   },
   {
     value: 'OTHER',
     label: 'Other',
     icon: 'MoreHorizontal',
-    color: 'bg-gray-500',
+    color: 'bg-stock-other',
     description: 'Other civic issues',
   },
 ]
