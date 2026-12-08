@@ -134,11 +134,11 @@ export default async function DemoBoardPage({ searchParams }: { searchParams: Pr
           <div className="mb-4 flex items-baseline justify-between gap-4">
             <h2 id="results-heading" className="text-sm font-semibold text-ink-700" aria-live="polite">
               {filtered
-                ? items.length + (items.length === 1 ? ' item matches' : ' items match') + (q ? ' “' + q + '”' : '') + ', soonest deadline first'
+                ? items.length + (items.length === 1 ? ' item matches' : ' items match') + (q ? ' “' + q + '”' : '') + (items.length > 1 ? ', soonest deadline first' : '')
                 : 'Soonest deadline first'}
             </h2>
             {filtered && (
-              <Link href="/demo" className="text-sm font-semibold text-signal-700 underline-offset-4 hover:underline">
+              <Link href="/demo" className="shrink-0 whitespace-nowrap text-sm font-semibold text-signal-700 underline-offset-4 hover:underline">
                 Clear filters
               </Link>
             )}
