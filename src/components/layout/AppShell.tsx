@@ -3,26 +3,49 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { cn } from '@/lib/utils/cn'
+import type { UserRole } from '@prisma/client'
 import {
-  Home,
-  Compass,
-  TrendingUp,
   Bookmark,
-  Users,
-  User,
+  Bot,
+  Compass,
+  Home,
+  Info,
   LayoutDashboard,
-  Shield,
   Menu,
+  Shield,
+  StickyNote,
+  TrendingUp,
+  User,
+  Users,
   X,
+  type LucideIcon,
 } from 'lucide-react'
-import { UserRole } from '@prisma/client'
+import { cn } from '@/lib/utils/cn'
+import { Logo } from '@/components/brand/Logo'
 
-interface NavItem {
-  icon: React.ComponentType<{ className?: string }>
+const ICONS = {
+  home: Home,
+  compass: Compass,
+  trending: TrendingUp,
+  bookmark: Bookmark,
+  users: Users,
+  user: User,
+  wall: StickyNote,
+  bot: Bot,
+  info: Info,
+  dashboard: LayoutDashboard,
+  shield: Shield,
+} satisfies Record<string, LucideIcon>
+
+export type NavIcon = keyof typeof ICONS
+
+export interface NavItem {
+  icon: NavIcon
   label: string
   href: string
   requiresRole?: UserRole[]
+  /** Match this path exactly instead of by prefix. */
+  exact?: boolean
 }
 
 interface AppShellProps {
@@ -31,302 +54,187 @@ interface AppShellProps {
     displayName: string
     avatarUrl: string | null
     role: UserRole
-    primaryAddress?: {
-      city: string
-      state: string
-    } | null
+    primaryAddress?: { city: string; state: string } | null
   }
+  /** Replaces the default navigation (the demo passes its own). */
+  navItems?: NavItem[]
+  homeHref?: string
+  /** A short label under the logo, such as "Sample data". */
+  badge?: string
   children: React.ReactNode
 }
 
-export function AppShell({ user, children }: AppShellProps) {
-  const [sidebarOpen, setSidebarOpen] = useState(false)
-  const pathname = usePathname()
+const DEFAULT_NAV: NavItem[] = [
+  { icon: 'home', label: 'Home', href: '/feed' },
+  { icon: 'compass', label: 'Discover', href: '/discover' },
+  { icon: 'trending', label: 'My impact', href: '/impact' },
+  { icon: 'bookmark', label: 'Saved', href: '/saved' },
+  { icon: 'users', label: 'Community', href: '/community' },
+  { icon: 'user', label: 'Profile', href: '/profile' },
+]
 
-  const navItems: NavItem[] = [
-    { icon: Home, label: 'Home', href: '/feed' },
-    { icon: Compass, label: 'Discover', href: '/discover' },
-    { icon: TrendingUp, label: 'My Impact', href: '/impact' },
-    { icon: Bookmark, label: 'Saved', href: '/saved' },
-    { icon: Users, label: 'Community', href: '/community' },
-    { icon: User, label: 'Profile', href: '/profile' },
-  ]
+const ADMIN_NAV: NavItem[] = [
+  { icon: 'dashboard', label: 'Dashboard', href: '/admin/dashboard', requiresRole: ['ORGANIZER', 'ADMIN'] },
+  { icon: 'shield', label: 'Moderation', href: '/admin/moderation', requiresRole: ['MODERATOR', 'ADMIN'] },
+]
 
-  const adminNavItems: NavItem[] = [
-    {
-      icon: LayoutDashboard,
-      label: 'Dashboard',
-      href: '/admin/dashboard',
-      requiresRole: ['ORGANIZER', 'ADMIN'],
-    },
-    {
-      icon: Shield,
-      label: 'Moderation',
-      href: '/admin/moderation',
-      requiresRole: ['MODERATOR', 'ADMIN'],
-    },
-  ]
+export function AppShell({ user, navItems, homeHref = '/feed', badge, children }: AppShellProps) {
+  const [open, setOpen] = useState(false)
+  const pathname = usePathname() ?? ''
+  const items = navItems ?? DEFAULT_NAV
+  const adminItems = navItems ? [] : ADMIN_NAV.filter((item) => user && item.requiresRole?.includes(user.role))
 
-  const visibleAdminItems = adminNavItems.filter((item) =>
-    item.requiresRole?.includes(user?.role as UserRole)
-  )
-
-  const isActive = (href: string) => {
-    if (href === '/feed') return pathname === '/feed' || pathname === '/'
-    return pathname?.startsWith(href)
+  const isActive = (item: NavItem) => {
+    if (item.exact) return pathname === item.href
+    if (item.href === '/feed') return pathname === '/feed' || pathname === '/'
+    return pathname === item.href || pathname.startsWith(item.href + '/')
   }
 
-  return (
-    <div className="flex min-h-screen bg-slate-50">
-      {/* Desktop Sidebar */}
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col">
-        <div className="flex flex-grow flex-col overflow-y-auto border-r border-slate-200 bg-white">
-          {/* Logo */}
-          <div className="flex h-16 items-center gap-2 border-b border-slate-200 px-6">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-600">
-              <svg
-                className="h-5 w-5 text-white"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                />
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                />
-              </svg>
-            </div>
-            <span className="text-xl font-bold text-slate-900">RallyPoint</span>
-          </div>
-
-          {/* User info */}
-          {user && (
-            <div className="border-b border-slate-200 p-4">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 overflow-hidden rounded-full bg-slate-200">
-                  {user.avatarUrl ? (
-                    <img
-                      src={user.avatarUrl}
-                      alt={user.displayName}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-center justify-center text-sm font-medium text-slate-600">
-                      {user.displayName[0]?.toUpperCase()}
-                    </div>
-                  )}
-                </div>
-                <div className="flex-1 overflow-hidden">
-                  <p className="truncate font-medium text-slate-900">{user.displayName}</p>
-                  {user.primaryAddress && (
-                    <p className="truncate text-xs text-slate-500">
-                      {user.primaryAddress.city}, {user.primaryAddress.state}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Navigation */}
-          <nav className="flex-1 space-y-1 p-4">
-            {navItems.map((item) => {
-              const Icon = item.icon
-              const active = isActive(item.href)
-
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                    active
-                      ? 'bg-orange-50 text-orange-700'
-                      : 'text-slate-700 hover:bg-slate-100'
-                  )}
-                >
-                  <Icon className="h-5 w-5" />
-                  {item.label}
-                  {active && (
-                    <div className="ml-auto h-1.5 w-1.5 rounded-full bg-orange-600" />
-                  )}
-                </Link>
-              )
-            })}
-
-            {/* Admin section */}
-            {visibleAdminItems.length > 0 && (
-              <>
-                <div className="my-4 border-t border-slate-200 pt-4">
-                  <p className="mb-2 px-3 text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    Admin
-                  </p>
-                  {visibleAdminItems.map((item) => {
-                    const Icon = item.icon
-                    const active = isActive(item.href)
-
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        className={cn(
-                          'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                          active
-                            ? 'bg-orange-50 text-orange-700'
-                            : 'text-slate-700 hover:bg-slate-100'
-                        )}
-                      >
-                        <Icon className="h-5 w-5" />
-                        {item.label}
-                      </Link>
-                    )
-                  })}
-                </div>
-              </>
-            )}
-          </nav>
-        </div>
-      </aside>
-
-      {/* Mobile Sidebar Overlay */}
-      {sidebarOpen && (
-        <div
-          className="fixed inset-0 z-40 bg-slate-900/50 lg:hidden"
-          onClick={() => setSidebarOpen(false)}
-        />
-      )}
-
-      {/* Mobile Sidebar */}
-      <aside
+  const navLink = (item: NavItem, onClick?: () => void) => {
+    const Icon = ICONS[item.icon]
+    const active = isActive(item)
+    return (
+      <Link
+        key={item.href}
+        href={item.href}
+        onClick={onClick}
+        aria-current={active ? 'page' : undefined}
         className={cn(
-          'fixed inset-y-0 left-0 z-50 w-64 transform bg-white transition-transform duration-200 ease-in-out lg:hidden',
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+          'group relative flex h-11 items-center gap-3 rounded-[3px] px-3 text-[0.9375rem] font-medium transition-colors',
+          active ? 'bg-white/[0.08] text-white' : 'text-white/65 hover:bg-white/[0.05] hover:text-white'
         )}
       >
-        <div className="flex h-full flex-col">
-          {/* Mobile header */}
-          <div className="flex h-16 items-center justify-between border-b border-slate-200 px-4">
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-600">
-                <svg
-                  className="h-5 w-5 text-white"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                  />
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                  />
-                </svg>
-              </div>
-              <span className="text-xl font-bold text-slate-900">RallyPoint</span>
-            </div>
-            <button
-              onClick={() => setSidebarOpen(false)}
-              className="text-slate-500 hover:text-slate-700"
-            >
-              <X className="h-6 w-6" />
-            </button>
-          </div>
+        <span aria-hidden="true" className={cn('absolute inset-y-2 left-0 w-[3px] rounded-r-full', active ? 'bg-signal-500' : 'bg-transparent')} />
+        <Icon aria-hidden="true" className="h-[18px] w-[18px]" strokeWidth={2} />
+        {item.label}
+      </Link>
+    )
+  }
 
-          {/* Mobile navigation - same as desktop */}
-          <nav className="flex-1 space-y-1 overflow-y-auto p-4">
-            {navItems.map((item) => {
-              const Icon = item.icon
-              const active = isActive(item.href)
+  const identity = user && (
+    <div className="flex items-center gap-3 border-t border-white/10 px-5 py-4">
+      <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-stock-housing font-display wdth-75 text-base font-extrabold text-ink-950">
+        {user.avatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={user.avatarUrl} alt="" className="h-full w-full object-cover" />
+        ) : (
+          user.displayName[0]?.toUpperCase()
+        )}
+      </div>
+      <div className="min-w-0">
+        <p className="truncate text-sm font-semibold text-white">{user.displayName}</p>
+        {user.primaryAddress && (
+          <p className="truncate text-xs text-white/55">
+            {user.primaryAddress.city}, {user.primaryAddress.state}
+          </p>
+        )}
+      </div>
+    </div>
+  )
 
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setSidebarOpen(false)}
-                  className={cn(
-                    'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                    active
-                      ? 'bg-orange-50 text-orange-700'
-                      : 'text-slate-700 hover:bg-slate-100'
-                  )}
-                >
-                  <Icon className="h-5 w-5" />
-                  {item.label}
-                </Link>
-              )
-            })}
-          </nav>
+  return (
+    <div className="min-h-screen bg-board">
+      <aside className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col lg:bg-ink-950">
+        <div className="flex h-[4.5rem] items-center px-5">
+          <Link href={homeHref} className="rounded-[3px]" aria-label="RallyPoint home">
+            <Logo tone="light" />
+          </Link>
         </div>
+        {badge && (
+          <p className="mx-5 mb-4 inline-flex w-fit items-center gap-2 rounded-[3px] bg-white/[0.06] px-2.5 py-1 text-xs font-medium text-white/70">
+            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-stock-jobs" />
+            {badge}
+          </p>
+        )}
+        <nav aria-label="Main" className="flex-1 space-y-1 px-3">
+          {items.map((item) => navLink(item))}
+          {adminItems.length > 0 && (
+            <div className="mt-6 border-t border-white/10 pt-4">
+              <p className="kicker mb-2 px-3 text-white/55">Admin</p>
+              {adminItems.map((item) => navLink(item))}
+            </div>
+          )}
+        </nav>
+        {identity}
       </aside>
 
-      {/* Main Content */}
-      <div className="flex flex-1 flex-col lg:pl-64">
-        {/* Mobile Top Bar */}
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
+      {open && (
+        <div className="fixed inset-0 z-40 bg-ink-950/60 lg:hidden" onClick={() => setOpen(false)} aria-hidden="true" />
+      )}
+      <aside
+        id="mobile-nav"
+        aria-label="Menu"
+        className={cn(
+          'fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-ink-950 transition-transform duration-200 ease-out lg:hidden',
+          open ? 'translate-x-0' : '-translate-x-full'
+        )}
+      >
+        <div className="flex h-16 items-center justify-between px-4">
+          <Logo tone="light" />
           <button
-            onClick={() => setSidebarOpen(true)}
-            className="text-slate-700 hover:text-slate-900"
+            type="button"
+            onClick={() => setOpen(false)}
+            aria-label="Close menu"
+            className="flex h-11 w-11 items-center justify-center rounded-[3px] text-white/70 hover:text-white"
           >
-            <Menu className="h-6 w-6" />
+            <X aria-hidden="true" className="h-5 w-5" />
           </button>
+        </div>
+        <nav aria-label="Main" className="flex-1 space-y-1 px-3">
+          {[...items, ...adminItems].map((item) => navLink(item, () => setOpen(false)))}
+        </nav>
+        {identity}
+      </aside>
 
-          <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-600">
-              <svg
-                className="h-5 w-5 text-white"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                />
-              </svg>
-            </div>
-            <span className="text-lg font-bold text-slate-900">RallyPoint</span>
-          </div>
-
-          <div className="w-6" /> {/* Spacer for centering */}
+      <div className="flex min-h-screen flex-col lg:pl-64">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/10 bg-ink-950 px-2 lg:hidden">
+          <button
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            className="flex h-11 w-11 items-center justify-center rounded-[3px] text-white/80 hover:text-white"
+          >
+            <Menu aria-hidden="true" className="h-5 w-5" />
+          </button>
+          <Link href={homeHref} aria-label="RallyPoint home">
+            <Logo tone="light" className="scale-90" />
+          </Link>
+          {badge ? (
+            <span className="mr-2 rounded-[3px] bg-white/[0.08] px-2 py-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-white/70">
+              {badge.split(' ')[0]}
+            </span>
+          ) : (
+            <span className="w-11" />
+          )}
         </header>
 
-        {/* Page Content */}
-        <main className="flex-1 pb-20 lg:pb-0">{children}</main>
+        <main id="main" className="flex-1 pb-24 lg:pb-0">
+          {children}
+        </main>
 
-        {/* Mobile Bottom Navigation */}
-        <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white lg:hidden">
-          <div className="flex items-center justify-around">
-            {navItems.slice(0, 5).map((item) => {
-              const Icon = item.icon
-              const active = isActive(item.href)
-
+        <nav
+          aria-label="Quick"
+          className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-ink-950 pb-[env(safe-area-inset-bottom)] lg:hidden"
+        >
+          <div className="grid" style={{ gridTemplateColumns: 'repeat(' + Math.min(items.length, 4) + ', minmax(0, 1fr))' }}>
+            {items.slice(0, 4).map((item) => {
+              const Icon = ICONS[item.icon]
+              const active = isActive(item)
               return (
                 <Link
                   key={item.href}
                   href={item.href}
+                  aria-current={active ? 'page' : undefined}
                   className={cn(
-                    'flex flex-col items-center gap-1 px-3 py-3 text-xs font-medium transition-colors',
-                    active ? 'text-orange-600' : 'text-slate-600'
+                    'relative flex h-16 flex-col items-center justify-center gap-1 text-[0.6875rem] font-semibold',
+                    active ? 'text-white' : 'text-white/55'
                   )}
                 >
-                  <Icon className="h-5 w-5" />
-                  <span>{item.label}</span>
+                  <span aria-hidden="true" className={cn('absolute inset-x-6 top-0 h-[3px] rounded-b-full', active ? 'bg-signal-500' : 'bg-transparent')} />
+                  <Icon aria-hidden="true" className="h-5 w-5" />
+                  {item.label}
                 </Link>
               )
             })}
