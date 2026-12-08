@@ -2,21 +2,28 @@
 
 export const REPO = 'snesan821/hackathonrallypoint'
 
-export const INSTALLS = [
+const SERVER_PATH = 'plugins/rallypoint/server/rallypoint-mcp.mjs'
+
+export const PLUGIN_INSTALL = 'claude plugin install rallypoint --marketplace ' + REPO
+
+export const INSTALLS: Array<{ client: string; tab: string; note: string; command?: string; config?: string }> = [
   {
     client: 'Claude Code plugin',
-    note: 'MCP server, skill, /rallypoint:brief and a session-start update note. Claude Code 2.1.275 or later.',
-    command: 'claude plugin install rallypoint --marketplace ' + REPO,
+    tab: 'Claude Code',
+    note: 'Adds the MCP server, a skill, the /rallypoint:brief command, and a short note at session start when something you watch has changed. Claude Code 2.1.275 or later.',
+    command: PLUGIN_INSTALL,
   },
   {
     client: 'Codex',
-    note: 'After cloning the repo.',
-    command: 'codex mcp add rallypoint -- node "$PWD/plugins/rallypoint/server/rallypoint-mcp.mjs"',
+    tab: 'Codex',
+    note: 'Run it from a clone of the repo. The server is one file with no dependencies to install.',
+    command: 'codex mcp add rallypoint -- node "$PWD/' + SERVER_PATH + '"',
   },
   {
-    client: 'Claude Code, server only',
-    note: 'After cloning the repo. Opening the repo in Claude Code also offers it from .mcp.json.',
-    command: 'claude mcp add --scope user rallypoint -- node "$PWD/plugins/rallypoint/server/rallypoint-mcp.mjs"',
+    client: 'Cursor and other MCP clients',
+    tab: 'Cursor and others',
+    note: 'Add this to .cursor/mcp.json, or to your client’s MCP settings, with the full path to your clone.',
+    config: JSON.stringify({ mcpServers: { rallypoint: { command: 'node', args: ['/path/to/hackathonrallypoint/' + SERVER_PATH] } } }, null, 2),
   },
 ]
 

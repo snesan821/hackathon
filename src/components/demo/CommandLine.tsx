@@ -23,7 +23,7 @@ export function CommandLine({ command, label, className }: { command: string; la
         <span aria-hidden="true" className="select-none font-mono text-sm leading-6 text-signal-400">
           $
         </span>
-        <code className="min-w-0 flex-1 whitespace-pre-wrap break-words font-mono text-[0.8125rem] leading-6 text-white/90">{command}</code>
+        <code className="scrollbar-none min-w-0 flex-1 overflow-x-auto whitespace-pre font-mono text-[0.8125rem] leading-6 text-white/90">{command}</code>
         <button
           type="button"
           onClick={copy}

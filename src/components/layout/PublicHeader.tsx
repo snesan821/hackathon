@@ -15,7 +15,7 @@ export function PublicHeader({ mock, account }: PublicHeaderProps) {
     { href: '/community', label: 'Community' },
     ...(mock ? [{ href: '/demo/agent', label: 'For agents' }] : []),
   ]
-  const primary = 'inline-flex h-10 items-center rounded-[3px] bg-signal-500 px-4 text-sm font-bold text-ink-950 transition-colors hover:bg-signal-400'
+  const primary = 'hidden h-10 items-center rounded-[3px] sm:inline-flex bg-signal-500 px-4 text-sm font-bold text-ink-950 transition-colors hover:bg-signal-400'
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-ink-950/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-[1180px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">

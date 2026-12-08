@@ -33,8 +33,7 @@ export default function CommunityPage() {
   return (
     <div className="mx-auto max-w-[1180px] px-5 py-14 sm:px-8 md:py-20 lg:px-10">
       <header className="max-w-3xl">
-        <p className="kicker text-ink-600">Community</p>
-        <h1 className="mt-2 font-display wdth-62 text-display-lg font-black uppercase text-ink-950">Built with the people it serves</h1>
+        <h1 className="font-display wdth-62 text-display-lg font-black uppercase text-ink-950">Built with the people it serves</h1>
         <p className="mt-5 text-lg leading-relaxed text-ink-700">
           RallyPoint started at ASU&rsquo;s Claude Builder Club Hackathon. It is made for residents who want to understand what their city is
           deciding and talk it through with their neighbors.

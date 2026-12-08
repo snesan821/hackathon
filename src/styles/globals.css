@@ -54,11 +54,14 @@
 
 @layer components {
   /* Archivo's width axis: 62 is extra condensed, 75 condensed, 87 semi condensed. */
+  /* Condensed widths narrow the space glyph too, so word spacing is opened back up. */
   .wdth-62 {
     font-variation-settings: 'wdth' 62;
+    word-spacing: 0.07em;
   }
   .wdth-75 {
     font-variation-settings: 'wdth' 75;
+    word-spacing: 0.08em;
   }
   .wdth-87 {
     font-variation-settings: 'wdth' 87;
@@ -69,7 +72,7 @@
   }
 
   .kicker {
-    @apply text-[0.6875rem] font-semibold uppercase tracking-[0.14em];
+    @apply text-[0.6875rem] font-semibold uppercase tracking-[0.1em];
   }
 
   /* A row of perforations, drawn as a crisp one-pixel dash. */

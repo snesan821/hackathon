@@ -5,7 +5,7 @@ import { SupportBar } from './SupportBar'
 import { QuickActions } from './QuickActions'
 import { TearTabs, type TearTab } from './TearTabs'
 import { cn } from '@/lib/utils/cn'
-import { formatDeadline, getDeadlineUrgency, truncate } from '@/lib/utils/format'
+import { formatDeadline, getDeadlineUrgency } from '@/lib/utils/format'
 
 export interface CivicItemCardData {
   id: string
@@ -76,8 +76,8 @@ export function CivicItemCard({ item, onEngage, className, readOnly = false, hre
       <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
         <div className="mb-3 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
           {primary && <CategoryBadge category={primary} size="sm" />}
-          <span className="kicker text-ink-500">
-            {place} · {typeLabel(item.type)}
+          <span className="text-[0.8125rem] font-medium text-ink-600">
+            {place} · <span className="capitalize">{typeLabel(item.type)}</span>
           </span>
         </div>
 
@@ -91,10 +91,10 @@ export function CivicItemCard({ item, onEngage, className, readOnly = false, hre
           </Link>
         </h3>
 
-        <p className="mt-2 line-clamp-3 text-[0.9375rem] leading-relaxed text-ink-600">{truncate(item.summary, 190)}</p>
+        <p className="mt-2 text-[0.9375rem] leading-relaxed text-ink-600">{item.summary}</p>
 
         {item.targetSupport ? (
-          <SupportBar className="mt-auto pt-5" currentSupport={item.currentSupport} targetSupport={item.targetSupport} />
+          <SupportBar className="mt-auto pt-5" currentSupport={item.currentSupport} targetSupport={item.targetSupport} showPercent={false} />
         ) : null}
 
         {!readOnly && (

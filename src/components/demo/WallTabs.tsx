@@ -27,7 +27,7 @@ export function WallTabs({ sample, stocks }: { sample: WallTab[]; stocks: Record
   const tabs = [...mine, ...sample]
 
   return (
-    <ul className="stagger grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 xl:grid-cols-5">
+    <ul className="stagger grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-4">
       {tabs.map((tab, index) => (
         <li
           key={tab.slug + tab.label + index}

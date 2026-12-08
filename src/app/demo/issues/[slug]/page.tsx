@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, Minus, Plus } from 'lucide-react'
 import { CategoryBadge, categoryStock } from '@/components/civic/CategoryBadge'
 import { SupportBar } from '@/components/civic/SupportBar'
 import { ChangeFeed } from '@/components/demo/ChangeFeed'
+import { StickyAction } from '@/components/demo/StickyAction'
 import { TakePart } from '@/components/demo/TakePart'
 import {
   daysUntil,
@@ -63,26 +64,26 @@ export default async function DemoIssuePage({ params }: Props) {
             >
               <ArrowLeft aria-hidden="true" className="h-4 w-4" /> The board
             </Link>
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              {item.categories.map((category) => (
-                <CategoryBadge key={category} category={category} size="sm" className="bg-paper/90" />
-              ))}
-              <span className="kicker text-ink-950/75">
-                {item.place} · {typeLabel(item.type)}
-              </span>
-            </div>
+            <p className="mt-4 text-sm font-semibold text-ink-950/80">
+              {item.place} · <span className="capitalize">{typeLabel(item.type)}</span>
+            </p>
             <h1 className="mt-4 max-w-[18ch] font-display wdth-62 text-display-lg font-black uppercase text-ink-950 sm:max-w-[20ch]">
               {item.title}
             </h1>
             <p className="mt-4 max-w-2xl text-[1.0625rem] leading-relaxed text-ink-950/85 sm:text-lg">{item.summary}</p>
-            <p className="mt-4 text-sm font-semibold text-ink-950/75">Decided by {item.body}</p>
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              {item.categories.map((category) => (
+                <CategoryBadge key={category} category={category} size="sm" className="bg-paper/90" />
+              ))}
+              <span className="text-sm font-semibold text-ink-950/80">Decided by {item.body}</span>
+            </div>
           </div>
 
           {headline && nextDays !== null && (
-            <div className="relative z-10 self-end lg:-mb-[5.5rem] lg:rotate-[1.25deg]">
+            <div id="deadline-card" className="relative z-10 self-end lg:-mb-[5.5rem] lg:rotate-[1.25deg]">
               <div className="rounded-[4px] bg-paper shadow-pinned">
                 <div className="px-5 pb-4 pt-5">
-                  <p className="kicker text-ink-600">{headline.label}</p>
+                  <p className="text-sm font-bold text-ink-950">{headline.label}</p>
                   <p className={cn('mt-2 font-display wdth-62 tabular font-black leading-[0.85]', nextDays <= 3 ? 'text-red-700' : 'text-ink-950')}>
                     <span className="text-[4.5rem]">{nextDays <= 0 ? 'Today' : nextDays}</span>
                     {nextDays > 0 && <span className="ml-2 text-2xl uppercase">{nextDays === 1 ? 'day' : 'days'} left</span>}
@@ -108,8 +109,7 @@ export default async function DemoIssuePage({ params }: Props) {
       <div className="mx-auto grid max-w-[1180px] grid-cols-1 gap-8 px-5 py-9 sm:px-8 lg:grid-cols-[minmax(0,1fr)_23rem] lg:px-10 lg:py-14">
         <div className="min-w-0 space-y-10">
           <section aria-labelledby="plain-heading">
-            <p className="kicker text-ink-600">Plain-language summary · sample text</p>
-            <h2 id="plain-heading" className="mt-2 font-display wdth-75 text-3xl font-extrabold text-ink-950">
+            <h2 id="plain-heading" className="font-display wdth-75 text-3xl font-extrabold text-ink-950">
               In plain words
             </h2>
             <div className="mt-4 max-w-[65ch] space-y-4 text-[1.0625rem] leading-[1.7] text-ink-800">
@@ -208,19 +208,12 @@ export default async function DemoIssuePage({ params }: Props) {
       </div>
 
       {headline && nextDays !== null && (
-        <div className="fixed inset-x-0 bottom-16 z-20 border-t border-ink-950/10 bg-paper/95 px-4 py-3 backdrop-blur lg:hidden">
-          <div className="flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-ink-950">{headline.label}</p>
-              <p className={cn('tabular text-xs font-semibold', nextDays <= 3 ? 'text-red-700' : 'text-ink-600')}>
-                {formatDay(headline.due as string)} · {formatDaysLeft(nextDays)}
-              </p>
-            </div>
-            <a href="#take-part" className="inline-flex h-11 shrink-0 items-center rounded-[3px] bg-signal-500 px-4 text-sm font-bold text-ink-950">
-              Take part
-            </a>
-          </div>
-        </div>
+        <StickyAction
+          watchId="deadline-card"
+          label={headline.label}
+          detail={formatDay(headline.due as string) + ' · ' + formatDaysLeft(nextDays)}
+          urgent={nextDays <= 3}
+        />
       )}
     </article>
   )

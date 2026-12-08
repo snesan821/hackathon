@@ -66,11 +66,10 @@ export default async function DemoBoardPage({ searchParams }: { searchParams: Pr
     <div className="mx-auto max-w-[1180px] px-5 py-7 sm:px-8 lg:px-10 lg:py-10">
       <header className="mb-7 flex flex-col gap-5 lg:mb-8 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="kicker text-ink-600">Tempe · Phoenix · Maricopa County</p>
-          <h1 className="mt-2 font-display wdth-62 text-display-lg font-black uppercase text-ink-950">What&rsquo;s on the board</h1>
+          <h1 className="font-display wdth-62 text-display-lg font-black uppercase text-ink-950">What&rsquo;s on the board</h1>
           <p className="mt-3 max-w-xl text-[1.0625rem] leading-relaxed text-ink-700">
-            <span className="tabular font-semibold text-ink-950">{all.length} open items</span> near you.{' '}
-            <span className="tabular font-semibold text-red-700">{closingSoon} close within 5 days.</span> Every one ends in a step you can take.
+            <span className="tabular font-semibold text-ink-950">{all.length} open items</span> in Tempe, Phoenix and Maricopa County.{' '}
+            <span className="tabular font-semibold text-red-700">{closingSoon} close within 5 days.</span>
           </p>
         </div>
         <form action="/demo" method="get" role="search" className="w-full lg:w-[22rem]">
@@ -93,7 +92,7 @@ export default async function DemoBoardPage({ searchParams }: { searchParams: Pr
         </form>
       </header>
 
-      <nav aria-label="Filter by place" className="scrollbar-none -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:px-0">
+      <nav aria-label="Filter by place" className="flex flex-wrap gap-2">
         <Link href={hrefWith(current, { place: undefined })} aria-current={!place ? 'page' : undefined} className={chip(!place)}>
           All places
         </Link>
@@ -103,7 +102,10 @@ export default async function DemoBoardPage({ searchParams }: { searchParams: Pr
           </Link>
         ))}
       </nav>
-      <nav aria-label="Filter by topic" className="scrollbar-none -mx-5 mt-2.5 flex gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+      <nav
+        aria-label="Filter by topic"
+        className="scrollbar-none -mx-5 mt-2.5 flex gap-2 overflow-x-auto px-5 pb-1 pr-12 [mask-image:linear-gradient(to_right,#000_calc(100%-3rem),transparent)] sm:mx-0 sm:flex-wrap sm:px-0 sm:[mask-image:none]"
+      >
         {categories.map(({ meta, count }) => {
           const Icon = CATEGORY_ICONS[meta.icon]
           const active = category === meta.value
@@ -130,9 +132,9 @@ export default async function DemoBoardPage({ searchParams }: { searchParams: Pr
         <section aria-labelledby="results-heading">
           <div className="mb-4 flex items-baseline justify-between gap-4">
             <h2 id="results-heading" className="text-sm font-semibold text-ink-700" aria-live="polite">
-              {items.length} {items.length === 1 ? 'item' : 'items'}
-              {filtered ? ' match' : ''}
-              {q ? ' “' + q + '”' : ''}, soonest deadline first
+              {filtered
+                ? items.length + (items.length === 1 ? ' item matches' : ' items match') + (q ? ' “' + q + '”' : '') + ', soonest deadline first'
+                : 'Soonest deadline first'}
             </h2>
             {filtered && (
               <Link href="/demo" className="text-sm font-semibold text-signal-700 underline-offset-4 hover:underline">

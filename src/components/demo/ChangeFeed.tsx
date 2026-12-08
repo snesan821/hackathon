@@ -43,12 +43,14 @@ export function ChangeFeed({ changes, now, linkBase = '/demo/issues/', showTitle
                     {formatChangeValue(change.from)}
                   </del>
                 )}
-                {change.from && change.to && <span aria-hidden="true" className="text-ink-400">→</span>}
                 {change.to && (
-                  <ins className="tabular rounded-[2px] bg-stock-jobs/60 px-1 font-semibold text-ink-950 no-underline">
-                    <span className="sr-only">now </span>
-                    {formatChangeValue(change.to)}
-                  </ins>
+                  <span className="inline-flex items-baseline gap-2">
+                    {change.from && <span aria-hidden="true" className="text-ink-500">→</span>}
+                    <ins className="tabular rounded-[2px] bg-stock-jobs/60 px-1 font-semibold text-ink-950 no-underline">
+                      <span className="sr-only">now </span>
+                      {formatChangeValue(change.to)}
+                    </ins>
+                  </span>
                 )}
               </p>
             )}

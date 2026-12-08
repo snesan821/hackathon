@@ -36,7 +36,7 @@ export function MeetingsList({ meetings }: { meetings: Meeting[] }) {
                   <Link
                     key={entry.slug}
                     href={'/demo/issues/' + entry.slug}
-                    className="mt-0.5 block truncate text-sm text-signal-700 hover:underline hover:underline-offset-4"
+                    className="mt-0.5 block text-sm leading-snug text-signal-700 hover:underline hover:underline-offset-4"
                   >
                     {entry.title}
                   </Link>

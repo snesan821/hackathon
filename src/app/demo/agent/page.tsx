@@ -1,68 +1,23 @@
 import type { Metadata } from 'next'
 import { Bot, Sparkles, User } from 'lucide-react'
-import { CommandLine } from '@/components/demo/CommandLine'
+import { InstallSwitcher } from '@/components/demo/InstallSwitcher'
 import { INSTALLS, SESSION_NOTE, TOOLS, TRANSCRIPT } from '@/lib/demo/agent'
 
 export const metadata: Metadata = { title: 'Connect your agent' }
 
-const CONFIG_JSON = JSON.stringify(
-  { mcpServers: { rallypoint: { command: 'node', args: ['/path/to/hackathonrallypoint/plugins/rallypoint/server/rallypoint-mcp.mjs'] } } },
-  null,
-  2
-)
-
 export default function DemoAgentPage() {
-  const [primary, ...others] = INSTALLS
   return (
     <div className="mx-auto max-w-[1180px] px-5 py-7 sm:px-8 lg:px-10 lg:py-10">
       <header className="max-w-2xl">
-        <p className="kicker text-ink-600">MCP server · Claude Code plugin · Codex · Cursor</p>
-        <h1 className="mt-2 font-display wdth-62 text-display-lg font-black uppercase text-ink-950">Your agent can watch the board</h1>
-        <p className="mt-3 text-[1.0625rem] leading-relaxed text-ink-700">
-          RallyPoint runs as a local MCP server. Ask your agent what your city is deciding, have it explain an item in plain words, and let it
-          tell you when a deadline moves. No keys, no account, one file.
-        </p>
+        <h1 className="font-display wdth-62 text-display-lg font-black uppercase text-ink-950">Your agent can watch the board</h1>
+        <p className="mt-3 text-[1.0625rem] leading-relaxed text-ink-700">Ask your agent what your city is deciding. No keys, no account.</p>
       </header>
 
-      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-2">
-        <section aria-labelledby="install-heading" className="space-y-4">
-          <h2 id="install-heading" className="font-display wdth-75 text-3xl font-extrabold text-ink-950">
-            Install in one line
-          </h2>
-          <CommandLine command={primary.command} label={primary.client} />
-          <p className="text-sm text-ink-600">{primary.note}</p>
-          <div className="space-y-3 pt-2">
-            {others.map((install) => (
-              <div key={install.client}>
-                <CommandLine command={install.command} label={install.client} />
-                <p className="mt-1.5 text-sm text-ink-600">{install.note}</p>
-              </div>
-            ))}
-          </div>
-          <details className="group rounded-[4px] bg-paper shadow-paper ring-1 ring-ink-950/[0.06]">
-            <summary className="flex h-12 cursor-pointer list-none items-center justify-between px-4 text-sm font-semibold text-ink-950">
-              Cursor, VS Code and other MCP clients
-              <span aria-hidden="true" className="text-ink-500 transition-transform group-open:rotate-45">+</span>
-            </summary>
-            <pre className="overflow-x-auto border-t border-ink-950/10 px-4 py-3.5 font-mono text-[0.8125rem] leading-6 text-ink-900">{CONFIG_JSON}</pre>
-          </details>
-
-          <h2 className="pt-6 font-display wdth-75 text-3xl font-extrabold text-ink-950">What it can do</h2>
-          <ul className="grid gap-px overflow-hidden rounded-[4px] bg-ink-950/10 ring-1 ring-ink-950/10 sm:grid-cols-2">
-            {TOOLS.map((tool) => (
-              <li key={tool.name} className="bg-paper px-4 py-3.5">
-                <code className="font-mono text-[0.8125rem] font-semibold text-signal-700">{tool.name}</code>
-                <p className="mt-1 text-sm leading-relaxed text-ink-700">{tool.text}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section aria-labelledby="transcript-heading">
+      <div className="mt-8 grid grid-cols-1 gap-10 lg:grid-cols-2 lg:gap-8">
+        <section aria-labelledby="transcript-heading" className="order-first lg:order-last">
           <h2 id="transcript-heading" className="font-display wdth-75 text-3xl font-extrabold text-ink-950">
             A real session
           </h2>
-          <p className="mt-1.5 text-sm text-ink-600">{TRANSCRIPT.recorded}</p>
           <div className="mt-4 overflow-hidden rounded-[4px] bg-ink-950 text-white shadow-lift">
             <div className="flex gap-3 border-b border-white/10 px-5 py-4">
               <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/10">
@@ -93,6 +48,7 @@ export default function DemoAgentPage() {
               </div>
             </div>
           </div>
+          <p className="mt-2 text-xs text-ink-600">{TRANSCRIPT.recorded}</p>
 
           <h3 className="mt-8 flex items-center gap-2 text-base font-bold text-ink-950">
             <Sparkles aria-hidden="true" className="h-4 w-4 text-signal-600" /> The next session opens with what moved
@@ -101,6 +57,25 @@ export default function DemoAgentPage() {
           <pre className="mt-3 overflow-x-auto rounded-[4px] bg-paper px-4 py-3.5 font-mono text-[0.75rem] leading-6 text-ink-900 shadow-paper ring-1 ring-ink-950/[0.06]">
             {SESSION_NOTE.join('\n')}
           </pre>
+        </section>
+
+        <section aria-labelledby="install-heading">
+          <h2 id="install-heading" className="font-display wdth-75 text-3xl font-extrabold text-ink-950">
+            Install in one line
+          </h2>
+          <div className="mt-4">
+            <InstallSwitcher options={INSTALLS} />
+          </div>
+
+          <h2 className="mt-10 font-display wdth-75 text-3xl font-extrabold text-ink-950">What it can do</h2>
+          <ul className="mt-4 grid grid-cols-1 gap-px overflow-hidden rounded-[4px] bg-ink-950/10 ring-1 ring-ink-950/10 sm:grid-cols-2">
+            {TOOLS.map((tool) => (
+              <li key={tool.name} className="bg-paper px-4 py-3.5">
+                <code className="font-mono text-[0.8125rem] font-semibold text-signal-700">{tool.name}</code>
+                <p className="mt-1 text-sm leading-relaxed text-ink-700">{tool.text}</p>
+              </li>
+            ))}
+          </ul>
         </section>
       </div>
     </div>

@@ -132,82 +132,89 @@ export function AppShell({ user, navItems, homeHref = '/feed', badge, children }
     </div>
   )
 
+  const needsMenu = items.length + adminItems.length > 4
+
   return (
-    <div className="min-h-screen bg-board">
-      <aside className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col lg:bg-ink-950">
-        <div className="flex h-[4.5rem] items-center px-5">
-          <Link href={homeHref} className="rounded-[3px]" aria-label="RallyPoint home">
-            <Logo tone="light" />
-          </Link>
-        </div>
-        {badge && (
-          <p className="mx-5 mb-4 inline-flex w-fit items-center gap-2 rounded-[3px] bg-white/[0.06] px-2.5 py-1 text-xs font-medium text-white/70">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-stock-jobs" />
-            {badge}
-          </p>
-        )}
-        <nav aria-label="Main" className="flex-1 space-y-1 px-3">
-          {items.map((item) => navLink(item))}
-          {adminItems.length > 0 && (
-            <div className="mt-6 border-t border-white/10 pt-4">
-              <p className="kicker mb-2 px-3 text-white/55">Admin</p>
-              {adminItems.map((item) => navLink(item))}
-            </div>
+    <div className="min-h-screen bg-board lg:flex">
+      <aside className="hidden bg-ink-950 lg:block lg:w-64 lg:shrink-0">
+        <div className="sticky top-0 flex h-screen flex-col">
+          <div className="flex h-[4.5rem] items-center px-5">
+            <Link href={homeHref} className="rounded-[3px]" aria-label="RallyPoint home">
+              <Logo tone="light" />
+            </Link>
+          </div>
+          {badge && (
+            <p className="mx-5 mb-4 inline-flex w-fit items-center gap-2 rounded-[3px] bg-white/[0.06] px-2.5 py-1 text-xs font-medium text-white/70">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-stock-jobs" />
+              {badge}
+            </p>
           )}
-        </nav>
-        {identity}
+          <nav aria-label="Main" className="flex-1 space-y-1 px-3">
+            {items.map((item) => navLink(item))}
+            {adminItems.length > 0 && (
+              <div className="mt-6 border-t border-white/10 pt-4">
+                <p className="kicker mb-2 px-3 text-white/55">Admin</p>
+                {adminItems.map((item) => navLink(item))}
+              </div>
+            )}
+          </nav>
+          {identity}
+        </div>
       </aside>
 
-      {open && (
+      {needsMenu && open && (
         <div className="fixed inset-0 z-40 bg-ink-950/60 lg:hidden" onClick={() => setOpen(false)} aria-hidden="true" />
       )}
-      <aside
-        id="mobile-nav"
-        aria-label="Menu"
-        className={cn(
-          'fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-ink-950 transition-transform duration-200 ease-out lg:hidden',
-          open ? 'translate-x-0' : '-translate-x-full'
-        )}
-      >
-        <div className="flex h-16 items-center justify-between px-4">
-          <Logo tone="light" />
-          <button
-            type="button"
-            onClick={() => setOpen(false)}
-            aria-label="Close menu"
-            className="flex h-11 w-11 items-center justify-center rounded-[3px] text-white/70 hover:text-white"
-          >
-            <X aria-hidden="true" className="h-5 w-5" />
-          </button>
-        </div>
-        <nav aria-label="Main" className="flex-1 space-y-1 px-3">
-          {[...items, ...adminItems].map((item) => navLink(item, () => setOpen(false)))}
-        </nav>
-        {identity}
-      </aside>
-
-      <div className="flex min-h-screen flex-col lg:pl-64">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/10 bg-ink-950 px-2 lg:hidden">
-          <button
-            type="button"
-            onClick={() => setOpen(true)}
-            aria-label="Open menu"
-            aria-expanded={open}
-            aria-controls="mobile-nav"
-            className="flex h-11 w-11 items-center justify-center rounded-[3px] text-white/80 hover:text-white"
-          >
-            <Menu aria-hidden="true" className="h-5 w-5" />
-          </button>
-          <Link href={homeHref} aria-label="RallyPoint home">
-            <Logo tone="light" className="scale-90" />
-          </Link>
-          {badge ? (
-            <span className="mr-2 rounded-[3px] bg-white/[0.08] px-2 py-1 text-[0.6875rem] font-semibold uppercase tracking-wider text-white/70">
-              {badge.split(' ')[0]}
-            </span>
-          ) : (
-            <span className="w-11" />
+      {needsMenu && (
+        <aside
+          id="mobile-nav"
+          aria-label="Menu"
+          className={cn(
+            'fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-ink-950 transition-transform duration-200 ease-out lg:hidden',
+            open ? 'translate-x-0' : '-translate-x-full'
           )}
+        >
+          <div className="flex h-16 items-center justify-between px-4">
+            <Logo tone="light" />
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              aria-label="Close menu"
+              className="flex h-11 w-11 items-center justify-center rounded-[3px] text-white/70 hover:text-white"
+            >
+              <X aria-hidden="true" className="h-5 w-5" />
+            </button>
+          </div>
+          <nav aria-label="Main" className="flex-1 space-y-1 px-3">
+            {[...items, ...adminItems].map((item) => navLink(item, () => setOpen(false)))}
+          </nav>
+          {identity}
+        </aside>
+      )}
+
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
+        <header
+          className={cn(
+            'sticky top-0 z-30 flex h-14 items-center border-b border-white/10 bg-ink-950 lg:hidden',
+            needsMenu ? 'justify-between px-2' : 'px-5'
+          )}
+        >
+          {needsMenu && (
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label="Open menu"
+              aria-expanded={open}
+              aria-controls="mobile-nav"
+              className="flex h-11 w-11 items-center justify-center rounded-[3px] text-white/80 hover:text-white"
+            >
+              <Menu aria-hidden="true" className="h-5 w-5" />
+            </button>
+          )}
+          <Link href={homeHref} aria-label="RallyPoint home">
+            <Logo tone="light" className={needsMenu ? 'scale-90' : undefined} />
+          </Link>
+          {needsMenu && <span className="w-11" />}
         </header>
 
         <main id="main" className="flex-1 pb-24 lg:pb-0">
@@ -216,6 +223,7 @@ export function AppShell({ user, navItems, homeHref = '/feed', badge, children }
 
         <nav
           aria-label="Quick"
+          data-capture-hide
           className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-ink-950 pb-[env(safe-area-inset-bottom)] lg:hidden"
         >
           <div className="grid" style={{ gridTemplateColumns: 'repeat(' + Math.min(items.length, 4) + ', minmax(0, 1fr))' }}>

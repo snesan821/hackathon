@@ -47,32 +47,25 @@ export default function DemoWallPage() {
 
   const due = upcomingDeadlines({ days: 14 }, now).filter((entry) => FOLLOWING.includes(entry.slug)).slice(0, 4)
 
-  const stats = [
-    { value: total, label: 'Steps taken', note: 'in the last two weeks' },
-    { value: FOLLOWING.length, label: 'Items you follow', note: 'across 3 places' },
-    { value: '2 of 2', label: 'Deadlines met', note: 'none missed' },
-    { value: ACTIVE_DAYS.filter(Boolean).length, label: 'Active days', note: 'of the last 14' },
-  ]
+  const activeDays = ACTIVE_DAYS.filter(Boolean).length
 
   return (
     <div className="mx-auto max-w-[1180px] px-5 py-7 sm:px-8 lg:px-10 lg:py-10">
-      <header>
-        <p className="kicker text-ink-600">Sample activity · Tempe, AZ</p>
-        <h1 className="mt-2 font-display wdth-62 text-display-lg font-black uppercase text-ink-950">Your wall</h1>
-        <p className="mt-3 max-w-xl text-[1.0625rem] leading-relaxed text-ink-700">
-          Every step you take comes off a flyer and lands here. Small steps count: reading, saving and sharing are how most people start.
-        </p>
+      <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <h1 className="font-display wdth-62 text-display-lg font-black uppercase text-ink-950">Your wall</h1>
+          <p className="mt-3 max-w-xl text-[1.0625rem] leading-relaxed text-ink-700">Every step you take comes off a flyer and lands here.</p>
+        </div>
+        <div className="rounded-[4px] bg-ink-950 px-6 py-5 text-white lg:min-w-[22rem]">
+          <p className="flex items-baseline gap-3">
+            <span className="font-display wdth-62 tabular text-6xl font-black leading-none">{total}</span>
+            <span className="text-base font-semibold">steps in the last two weeks</span>
+          </p>
+          <p className="mt-2 text-sm text-white/70">
+            Following {FOLLOWING.length} items · active {activeDays} of the last 14 days · no deadlines missed
+          </p>
+        </div>
       </header>
-
-      <dl className="mt-8 grid grid-cols-2 gap-px overflow-hidden rounded-[4px] bg-ink-950/10 shadow-paper ring-1 ring-ink-950/10 lg:grid-cols-4">
-        {stats.map((stat) => (
-          <div key={stat.label} className="bg-paper px-5 py-5">
-            <dt className="text-sm font-semibold text-ink-700">{stat.label}</dt>
-            <dd className="mt-1 font-display wdth-62 tabular text-5xl font-black leading-none text-ink-950">{stat.value}</dd>
-            <dd className="mt-1.5 text-xs text-ink-600">{stat.note}</dd>
-          </div>
-        ))}
-      </dl>
 
       <div className="mt-10 grid grid-cols-1 gap-8 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <section aria-labelledby="torn-heading">
@@ -98,7 +91,7 @@ export default function DemoWallPage() {
                   <Link href={'/demo/issues/' + entry.slug} className="group flex items-center gap-3 px-5 py-3.5 hover:bg-signal-50">
                     <span className="min-w-0 flex-1">
                       <span className="block text-sm font-semibold text-ink-950">{entry.action.label}</span>
-                      <span className="block truncate text-xs text-ink-600">{entry.title}</span>
+                      <span className="block text-xs leading-snug text-ink-600">{entry.title}</span>
                     </span>
                     <span className={cn('tabular shrink-0 text-right text-xs font-semibold', entry.daysLeft <= 3 ? 'text-red-700' : 'text-ink-700')}>
                       {formatDay(entry.action.due as string)}
@@ -136,7 +129,7 @@ export default function DemoWallPage() {
             <h2 id="days-heading" className="text-sm font-semibold text-ink-800">
               Last 14 days
             </h2>
-            <ol className="mt-3 grid grid-cols-7 gap-1.5" aria-label={ACTIVE_DAYS.filter(Boolean).length + ' active days in the last 14'}>
+            <ol className="mt-3 grid grid-cols-7 gap-1.5" aria-label={activeDays + ' active days in the last 14'}>
               {ACTIVE_DAYS.map((active, index) => (
                 <li key={index} className={cn('aspect-square rounded-[3px]', active ? 'bg-ink-950' : 'bg-ink-100')}>
                   <span className="sr-only">{(13 - index === 0 ? 'Today' : 13 - index + ' days ago') + (active ? ', active' : ', no activity')}</span>
@@ -144,6 +137,7 @@ export default function DemoWallPage() {
               ))}
             </ol>
           </section>
+          <p className="px-1 text-xs leading-relaxed text-ink-600">Sample activity for the demo. Steps you mark done on an issue page are added here, in this browser only.</p>
         </aside>
       </div>
     </div>

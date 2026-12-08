@@ -8,10 +8,20 @@ interface SupportBarProps {
   showText?: boolean
   animated?: boolean
   tone?: 'light' | 'dark'
+  /** Show the percentage next to the count (off on compact cards). */
+  showPercent?: boolean
 }
 
 /** Supporters against a goal: one number, one percentage, one bar. */
-export function SupportBar({ currentSupport, targetSupport, className, showText = true, animated = true, tone = 'light' }: SupportBarProps) {
+export function SupportBar({
+  currentSupport,
+  targetSupport,
+  className,
+  showText = true,
+  animated = true,
+  tone = 'light',
+  showPercent = true,
+}: SupportBarProps) {
   const dark = tone === 'dark'
   if (!targetSupport) {
     return (
@@ -36,9 +46,9 @@ export function SupportBar({ currentSupport, targetSupport, className, showText 
             <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
               <Check aria-hidden="true" className="h-4 w-4" /> Goal reached
             </span>
-          ) : (
+          ) : showPercent ? (
             <span className={cn('tabular font-semibold', dark ? 'text-white' : 'text-ink-950')}>{percentage}%</span>
-          )}
+          ) : null}
         </div>
       )}
       <div
