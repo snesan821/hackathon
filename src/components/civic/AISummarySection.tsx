@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { AI_SUMMARY_DISCLAIMER } from '@/lib/ai/jobs'
 import { cn } from '@/lib/utils/cn'
 import { ChevronDown, Info, Calendar, CheckCircle } from 'lucide-react'
@@ -102,11 +102,11 @@ export function AISummarySection({ summary, className }: AISummarySectionProps) 
           <div className="grid gap-6 md:grid-cols-2">
             {/* Arguments For */}
             <div>
-              <h4 className="mb-3 font-semibold text-green-700">Arguments For</h4>
+              <h4 className="mb-3 font-semibold text-slate-900">Arguments for</h4>
               <ul className="space-y-2">
                 {summary.argumentsFor.map((arg, i) => (
                   <li key={i} className="flex gap-2 text-sm text-slate-700">
-                    <span className="text-green-600">•</span>
+                    <span aria-hidden="true" className="text-slate-400">•</span>
                     <span>{arg}</span>
                   </li>
                 ))}
@@ -115,11 +115,11 @@ export function AISummarySection({ summary, className }: AISummarySectionProps) 
 
             {/* Arguments Against */}
             <div>
-              <h4 className="mb-3 font-semibold text-red-700">Arguments Against</h4>
+              <h4 className="mb-3 font-semibold text-slate-900">Arguments against</h4>
               <ul className="space-y-2">
                 {summary.argumentsAgainst.map((arg, i) => (
                   <li key={i} className="flex gap-2 text-sm text-slate-700">
-                    <span className="text-red-600">•</span>
+                    <span aria-hidden="true" className="text-slate-400">•</span>
                     <span>{arg}</span>
                   </li>
                 ))}
@@ -208,14 +208,19 @@ interface AccordionSectionProps {
 }
 
 function AccordionSection({ title, isExpanded, onToggle, children }: AccordionSectionProps) {
+  const panelId = useId()
   return (
     <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
       <button
+        type="button"
         onClick={onToggle}
-        className="flex w-full items-center justify-between p-4 text-left font-semibold text-slate-900 hover:bg-slate-50"
+        aria-expanded={isExpanded}
+        aria-controls={panelId}
+        className="flex min-h-12 w-full items-center justify-between p-4 text-left font-semibold text-slate-900 hover:bg-slate-50"
       >
         <span>{title}</span>
         <ChevronDown
+          aria-hidden="true"
           className={cn(
             'h-5 w-5 text-slate-500 transition-transform',
             isExpanded && 'rotate-180'
@@ -223,7 +228,11 @@ function AccordionSection({ title, isExpanded, onToggle, children }: AccordionSe
         />
       </button>
 
-      {isExpanded && <div className="border-t border-slate-200 p-4">{children}</div>}
+      {isExpanded && (
+        <div id={panelId} className="border-t border-slate-200 p-4">
+          {children}
+        </div>
+      )}
     </div>
   )
 }

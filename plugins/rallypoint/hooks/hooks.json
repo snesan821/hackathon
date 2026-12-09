@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/server/rallypoint-mcp.mjs\" check --peek --quiet-if-none",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "rallypoint-mcp",
+  "version": "0.2.0",
+  "private": true,
+  "description": "MCP server for RallyPoint: find, explain and watch local government items in Tempe, Phoenix and Maricopa County.",
+  "type": "module",
+  "bin": {
+    "rallypoint-mcp": "./rallypoint-mcp.mjs"
+  },
+  "files": [
+    "rallypoint-mcp.mjs",
+    "THIRD_PARTY_LICENSES.txt"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/snesan821/hackathonrallypoint.git",
+    "directory": "plugins/rallypoint/server"
+  }
+}

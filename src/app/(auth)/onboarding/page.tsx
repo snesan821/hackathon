@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { CIVIC_CATEGORIES } from '@/constants/categories'
+import { CATEGORY_ICONS } from '@/components/civic/category-icons'
 
 export default function OnboardingPage() {
   const router = useRouter()
@@ -74,9 +75,13 @@ export default function OnboardingPage() {
         </div>
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-          {CIVIC_CATEGORIES.map((cat) => (
+          {CIVIC_CATEGORIES.map((cat) => {
+            const Icon = CATEGORY_ICONS[cat.icon]
+            return (
             <button
               key={cat.value}
+              type="button"
+              aria-pressed={selectedCategories.includes(cat.value)}
               onClick={() => toggleCategory(cat.value)}
               className={`flex flex-col items-center gap-2 rounded-xl border-2 p-4 transition-all ${
                 selectedCategories.includes(cat.value)
@@ -84,10 +89,11 @@ export default function OnboardingPage() {
                   : 'border-slate-200 bg-white hover:border-slate-300'
               }`}
             >
-              <span className="text-2xl">{cat.icon}</span>
+              {Icon && <Icon aria-hidden="true" className="h-6 w-6 text-slate-900" />}
               <span className="text-sm font-medium text-slate-900">{cat.label}</span>
             </button>
-          ))}
+            )
+          })}
         </div>
 
         <div className="flex gap-4 justify-center">

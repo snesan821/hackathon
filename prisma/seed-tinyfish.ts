@@ -9,7 +9,6 @@
 import { PrismaClient } from '@prisma/client'
 
 const prisma = new PrismaClient()
-const TINYFISH_API_KEY = 'sk-tinyfish-IeEHr8KeVNEGkGMDkA5jdYTssPszjH8n'
 const TINYFISH_URL = 'https://agent.tinyfish.ai/v1/automation/run-sse'
 const TIMEOUT = 120_000 // 2 min per scrape
 
@@ -34,6 +33,9 @@ interface CivicSeed {
 // ============================================================================
 
 async function scrape(url: string, goal: string): Promise<any[]> {
+  const apiKey = process.env.TINYFISH_API_KEY?.trim()
+  if (!apiKey) return []
+
   console.log(`\n🐟 Scraping: ${url.slice(0, 70)}`)
   const ac = new AbortController()
   const t = setTimeout(() => ac.abort(), TIMEOUT)
@@ -41,7 +43,7 @@ async function scrape(url: string, goal: string): Promise<any[]> {
   try {
     const res = await fetch(TINYFISH_URL, {
       method: 'POST',
-      headers: { 'X-API-Key': TINYFISH_API_KEY, 'Content-Type': 'application/json' },
+      headers: { 'X-API-Key': apiKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({ url, goal }),
       signal: ac.signal,
     })
@@ -330,7 +332,7 @@ async function main() {
   // Try TinyFish scraping first
   let scrapedItems: CivicSeed[] = []
 
-  console.log('🐟 Attempting TinyFish scraping (2 min timeout per source)...')
+  console.log('Loading civic seed data...')
 
   // Tempe agendas
   const tempeRaw = await scrape(

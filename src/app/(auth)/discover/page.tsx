@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { CivicItemCard, CivicItemCardSkeleton } from '@/components/civic/CivicItemCard'
 import { CIVIC_CATEGORIES } from '@/constants/categories'
+import { CATEGORY_ICONS } from '@/components/civic/category-icons'
 import { Search, Filter } from 'lucide-react'
 import type { Category, EngagementAction } from '@prisma/client'
 
@@ -66,9 +67,13 @@ export default function DiscoverPage() {
         >
           All
         </button>
-        {CIVIC_CATEGORIES.map((cat) => (
+        {CIVIC_CATEGORIES.map((cat) => {
+          const Icon = CATEGORY_ICONS[cat.icon]
+          return (
           <button
             key={cat.value}
+            type="button"
+            aria-pressed={category === cat.value}
             onClick={() => updateFilter('category', cat.value)}
             className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
               category === cat.value
@@ -76,9 +81,11 @@ export default function DiscoverPage() {
                 : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
             }`}
           >
-            {cat.icon} {cat.label}
+            {Icon && <Icon aria-hidden="true" className="mr-1.5 inline h-4 w-4 align-[-3px]" />}
+            {cat.label}
           </button>
-        ))}
+          )
+        })}
       </div>
 
       {!isLoading && (

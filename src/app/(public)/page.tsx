@@ -1,255 +1,195 @@
 import Link from 'next/link'
+import { ArrowRight, BadgeCheck, Eye, ShieldCheck, Sparkles } from 'lucide-react'
+import { CATEGORY_ICONS } from '@/components/civic/category-icons'
+import { CommandLine } from '@/components/demo/CommandLine'
+import { HowItWorks } from '@/components/landing/HowItWorks'
+import { PinnedFlyer } from '@/components/landing/PinnedFlyer'
 import { CIVIC_CATEGORIES } from '@/constants/categories'
-import { CivicItemCard } from '@/components/civic/CivicItemCard'
+import { formatDay, formatTime, getDataset, getItem, upcomingDeadlines } from '@/data/civic'
+import { PLUGIN_INSTALL } from '@/lib/demo/agent'
+import { boardHref, isMockMode } from '@/lib/demo/mode'
+import { cn } from '@/lib/utils/cn'
+
+export const dynamic = 'force-dynamic'
+
+const TRUST = [
+  { icon: BadgeCheck, text: 'Every action links to the place where it really happens.' },
+  { icon: Sparkles, text: 'AI summaries are labeled and link to the source documents.' },
+  { icon: Eye, text: 'Arguments for and against get the same space, side by side.' },
+  { icon: ShieldCheck, text: 'Discussion is moderated by people, with automated checks.' },
+]
 
 export default function LandingPage() {
+  const mock = isMockMode()
+  const now = new Date()
+  const data = getDataset(now)
+  const itemHref = (slug: string) => (mock ? '/demo/issues/' + slug : boardHref())
+
+  const seen = new Set<string>()
+  const soonest = upcomingDeadlines({ days: 30 }, now)
+    .filter((entry) => (seen.has(entry.slug) ? false : (seen.add(entry.slug), true)))
+    .slice(0, 3)
+    .map((entry) => getItem(entry.slug, now))
+    .filter((item): item is NonNullable<typeof item> => Boolean(item))
+
+  const tempeNext = upcomingDeadlines({ place: 'Tempe', days: 14 }, now)[0]
+
+  const categoryCounts = new Map<string, number>()
+  for (const item of data.items) for (const category of item.categories) categoryCounts.set(category, (categoryCounts.get(category) ?? 0) + 1)
+
+  const primaryCta = mock ? { href: '/demo', label: 'Open the demo' } : { href: '/sign-up', label: 'Get started' }
+
   return (
     <div className="flex flex-col">
-      {/* Hero Section */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 px-4 py-24 md:py-32">
-        {/* Background pattern */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute inset-0" style={{
-            backgroundImage: `radial-gradient(circle at 2px 2px, rgba(255,255,255,0.15) 1px, transparent 0)`,
-            backgroundSize: '32px 32px'
-          }} />
-        </div>
-
-        <div className="container relative mx-auto max-w-6xl">
-          <div className="grid items-center gap-12 md:grid-cols-2">
-            {/* Left: Hero content */}
-            <div>
-              <h1 className="mb-6 text-5xl font-bold leading-tight text-white md:text-6xl">
-                Your voice matters here.
-              </h1>
-              <p className="mb-8 text-xl leading-relaxed text-slate-300">
-                Discover local issues, understand their impact, and take meaningful action
-                in your community. Built for first-time voters and civic newcomers.
-              </p>
-
-              <div className="flex flex-wrap gap-4">
-                <Link
-                  href="/sign-up"
-                  className="rounded-lg bg-orange-600 px-6 py-3 font-semibold text-white shadow-lg hover:bg-orange-700"
-                >
-                  Get Started
-                </Link>
-                <Link
-                  href="/discover"
-                  className="rounded-lg border-2 border-white/20 bg-white/10 px-6 py-3 font-semibold text-white backdrop-blur-sm hover:bg-white/20"
-                >
-                  Explore Issues
-                </Link>
-              </div>
-            </div>
-
-            {/* Right: Floating card preview */}
-            <div className="hidden md:block">
-              <div className="rotate-2 transform transition-transform hover:rotate-0">
-                <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-2xl">
-                  <div className="mb-3 flex items-center gap-2">
-                    <div className="rounded-full bg-orange-500 px-2.5 py-1 text-xs font-medium text-white">
-                      Housing
-                    </div>
-                    <span className="rounded bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700">
-                      Tempe
-                    </span>
-                  </div>
-                  <h3 className="mb-2 text-lg font-bold text-slate-900">
-                    Rent Stabilization Ordinance
-                  </h3>
-                  <p className="mb-3 text-sm text-slate-600">
-                    A proposed city ordinance to limit annual rent increases and provide
-                    tenant protections...
-                  </p>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
-                    <div className="h-full w-3/4 bg-gradient-to-r from-orange-500 to-orange-600" />
-                  </div>
-                  <p className="mt-2 text-xs text-slate-600">234 of 500 supporters (47%)</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* How It Works */}
-      <section className="bg-white px-4 py-20">
-        <div className="container mx-auto max-w-6xl">
-          <div className="mb-12 text-center">
-            <h2 className="mb-4 text-4xl font-bold text-slate-900">How It Works</h2>
-            <p className="text-lg text-slate-600">
-              Making civic participation accessible and impactful
+      <section className="relative overflow-hidden bg-ink-950 text-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          style={{ backgroundImage: 'linear-gradient(to right, #fff 1px, transparent 1px), linear-gradient(to bottom, #fff 1px, transparent 1px)', backgroundSize: '56px 56px' }}
+        />
+        <div className="relative mx-auto grid max-w-[1180px] grid-cols-1 gap-12 px-5 pb-14 pt-12 sm:px-8 md:pb-20 md:pt-16 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-8 lg:px-10 lg:pb-24 lg:pt-20">
+          <div className="flex flex-col justify-center">
+            <h1 className="font-display wdth-62 text-[clamp(3.25rem,8.5vw,5.5rem)] font-black uppercase leading-[0.86] tracking-[-0.005em]">
+              Your city is deciding.
+              <span className="block text-signal-500">Have your say.</span>
+            </h1>
+            <p className="mt-6 max-w-[30rem] text-lg leading-relaxed text-white/75">
+              What Tempe, Phoenix and Maricopa County are deciding, in plain words, with your next step before it closes.
             </p>
-          </div>
-
-          <div className="grid gap-8 md:grid-cols-4">
-            {[
-              {
-                step: '1',
-                title: 'Discover',
-                description: 'Find local issues relevant to your community and interests',
-                icon: '🔍',
-              },
-              {
-                step: '2',
-                title: 'Understand',
-                description: 'Get AI-powered summaries that break down complex policies',
-                icon: '💡',
-              },
-              {
-                step: '3',
-                title: 'Engage',
-                description: 'Take action through our progressive engagement ladder',
-                icon: '✊',
-              },
-              {
-                step: '4',
-                title: 'Impact',
-                description: 'Track your civic participation and community influence',
-                icon: '📊',
-              },
-            ].map((step, i) => (
-              <div
-                key={i}
-                className="group relative rounded-xl border-2 border-slate-200 bg-white p-6 transition-all hover:border-orange-500 hover:shadow-lg"
-              >
-                <div className="mb-4 text-5xl">{step.icon}</div>
-                <div className="mb-2 flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-orange-600 text-sm font-bold text-white">
-                    {step.step}
-                  </div>
-                  <h3 className="text-xl font-bold text-slate-900">{step.title}</h3>
-                </div>
-                <p className="text-slate-600">{step.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Issue Categories */}
-      <section className="bg-slate-50 px-4 py-20">
-        <div className="container mx-auto max-w-6xl">
-          <div className="mb-12 text-center">
-            <h2 className="mb-4 text-4xl font-bold text-slate-900">
-              See what's happening near you
-            </h2>
-            <p className="text-lg text-slate-600">
-              Explore civic issues across 12 key categories
-            </p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-            {CIVIC_CATEGORIES.map((category) => (
+            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
               <Link
-                key={category.value}
-                href={`/discover?category=${category.value}`}
-                className="group flex flex-col items-center gap-3 rounded-xl border-2 border-slate-200 bg-white p-6 transition-all hover:border-orange-500 hover:shadow-lg"
+                href={primaryCta.href}
+                className="inline-flex h-12 items-center gap-2 rounded-[3px] bg-signal-500 px-6 text-[0.9375rem] font-bold text-ink-950 transition-colors hover:bg-signal-400"
               >
-                <div className={`rounded-lg ${category.color} p-3 text-2xl`}>
-                  {category.icon}
-                </div>
-                <div className="text-center">
-                  <h3 className="font-semibold text-slate-900">{category.label}</h3>
-                  <p className="mt-1 text-xs text-slate-600">{category.description}</p>
-                </div>
+                {primaryCta.label}
+                <ArrowRight aria-hidden="true" className="h-4 w-4" />
               </Link>
-            ))}
+              <Link href="#how" className="inline-flex h-12 items-center text-[0.9375rem] font-semibold text-white/80 underline-offset-4 hover:text-white hover:underline">
+                How it works
+              </Link>
+            </div>
+          </div>
+
+          <div className="relative">
+            <div className="relative mx-auto flex max-w-[30rem] flex-col items-center gap-7 pt-2 lg:block lg:h-[39rem] lg:max-w-none">
+              {soonest.map((item, index) => (
+                <PinnedFlyer
+                  key={item.slug}
+                  item={item}
+                  now={now}
+                  href={itemHref(item.slug)}
+                  className={cn(
+                    'animate-rise',
+                    index === 0 && 'rotate-[-1.6deg] lg:absolute lg:left-0 lg:top-0',
+                    index === 1 && 'hidden rotate-[1.4deg] sm:block lg:absolute lg:right-0 lg:top-[13rem] [animation-delay:90ms]',
+                    index === 2 && 'hidden rotate-[-0.6deg] lg:absolute lg:left-6 lg:top-[26.5rem] lg:block [animation-delay:180ms]'
+                  )}
+                />
+              ))}
+            </div>
+            <p className="mt-6 text-center text-xs text-white/70 lg:text-right">From the demo board, sample data.</p>
           </div>
         </div>
+
       </section>
 
-      {/* Impact Stats */}
-      <section className="bg-gradient-to-br from-orange-600 to-orange-700 px-4 py-20 text-white">
-        <div className="container mx-auto max-w-6xl">
-          <div className="mb-12 text-center">
-            <h2 className="mb-4 text-4xl font-bold">Making an Impact</h2>
-            <p className="text-lg text-orange-100">
-              Join thousands of engaged citizens in Arizona
-            </p>
-          </div>
-
-          <div className="grid gap-8 md:grid-cols-3">
-            {[
-              { number: '2,400+', label: 'Students Engaged' },
-              { number: '180+', label: 'Local Issues Tracked' },
-              { number: '15', label: 'Districts Covered' },
-            ].map((stat, i) => (
-              <div key={i} className="text-center">
-                <div className="mb-2 text-5xl font-bold">{stat.number}</div>
-                <div className="text-lg text-orange-100">{stat.label}</div>
-              </div>
-            ))}
-          </div>
-        </div>
+      <section id="how" aria-labelledby="how-heading" className="mx-auto w-full max-w-[1180px] scroll-mt-20 px-5 py-16 sm:px-8 md:py-24 lg:px-10">
+        <h2 id="how-heading" className="max-w-2xl font-display wdth-62 text-display-md font-black uppercase text-ink-950">
+          From flyer to follow-through
+        </h2>
+        <HowItWorks className="mt-10" now={now} itemHref={itemHref} />
       </section>
 
-      {/* Trust & Safety */}
-      <section className="bg-white px-4 py-20">
-        <div className="container mx-auto max-w-4xl">
-          <div className="mb-12 text-center">
-            <h2 className="mb-4 text-4xl font-bold text-slate-900">
-              Built for real civic participation
+      <section id="agents" aria-labelledby="agents-heading" className="scroll-mt-16 bg-ink-950 text-white">
+        <div className="mx-auto grid max-w-[1180px] grid-cols-1 gap-10 px-5 py-16 sm:px-8 md:py-20 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:items-center lg:px-10">
+          <div>
+            <h2 id="agents-heading" className="font-display wdth-62 text-display-md font-black uppercase">
+              Your agent can watch the board
             </h2>
+            <p className="mt-4 max-w-lg text-[1.0625rem] leading-relaxed text-white/75">
+              RallyPoint is also an MCP server and a Claude Code plugin. Your agent can tell you what is due this week and what moved since you
+              last asked, in Claude Code, Codex, Cursor or any MCP client.
+            </p>
+            <Link
+              href={mock ? '/demo/agent' : 'https://github.com/snesan821/hackathonrallypoint#connect-your-agent'}
+              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-signal-400 hover:text-signal-300"
+            >
+              See a real session and every install line
+              <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </Link>
           </div>
-
-          <div className="grid gap-6 md:grid-cols-2">
-            {[
-              {
-                title: 'Verified Actions',
-                description: 'All civic items are verified by organizers or officials',
-                icon: '✓',
-              },
-              {
-                title: 'AI Transparency',
-                description: 'Summaries are clearly labeled and link to original sources',
-                icon: '🤖',
-              },
-              {
-                title: 'Community Moderation',
-                description: 'Automated and human moderation keeps discussions constructive',
-                icon: '🛡️',
-              },
-              {
-                title: 'No Spam',
-                description: 'Fraud detection and rate limiting prevent abuse',
-                icon: '🚫',
-              },
-            ].map((feature, i) => (
-              <div key={i} className="flex gap-4 rounded-xl border border-slate-200 p-6">
-                <div className="text-3xl">{feature.icon}</div>
-                <div>
-                  <h3 className="mb-2 font-semibold text-slate-900">{feature.title}</h3>
-                  <p className="text-sm text-slate-600">{feature.description}</p>
-                </div>
-              </div>
-            ))}
+          <div className="min-w-0 space-y-3">
+            <CommandLine command={PLUGIN_INSTALL} label="Claude Code plugin" />
+            <div className="rounded-[4px] bg-white/[0.04] px-4 py-4 font-mono text-[0.8125rem] leading-6 ring-1 ring-white/10">
+              <p className="text-white/65">&gt; What is Tempe deciding in the next two weeks?</p>
+              <p className="mt-1 text-white/55">
+                <span className="text-signal-300">rallypoint</span> · upcoming_deadlines {'{'} place: &quot;Tempe&quot;, days: 14 {'}'}
+              </p>
+              {tempeNext?.action.due && (
+                <p className="mt-2 text-white/85">
+                  Next in Tempe: {tempeNext.title}. {tempeNext.action.label} by {formatDay(tempeNext.action.due)}, {formatTime(tempeNext.action.due)}.
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </section>
 
-      {/* Final CTA */}
-      <section className="bg-slate-900 px-4 py-20">
-        <div className="container mx-auto max-w-3xl text-center">
-          <h2 className="mb-6 text-4xl font-bold text-white">
-            Ready to make your voice heard?
+      <section aria-labelledby="topics-heading" className="mx-auto w-full max-w-[1180px] px-5 py-16 sm:px-8 md:py-20 lg:px-10">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12">
+          <div>
+            <h2 id="topics-heading" className="font-display wdth-62 text-display-md font-black uppercase text-ink-950">
+              Find what you care about
+            </h2>
+            <p className="mt-3 max-w-sm text-[0.9375rem] leading-relaxed text-ink-700">Each topic is printed on its own paper color, so you can spot it on the board.</p>
+          </div>
+          <ul className="flex flex-wrap content-start gap-2">
+            {CIVIC_CATEGORIES.map((category) => {
+              const Icon = CATEGORY_ICONS[category.icon]
+              const count = categoryCounts.get(category.value) ?? 0
+              return (
+                <li key={category.value}>
+                  <Link
+                    href={boardHref('category=' + category.value)}
+                    className="inline-flex h-10 items-center gap-2 rounded-[3px] bg-paper px-3.5 text-sm font-semibold text-ink-950 shadow-paper ring-1 ring-inset ring-ink-950/10 transition-transform hover:-translate-y-0.5"
+                  >
+                    <span aria-hidden="true" className={cn('flex h-6 w-6 items-center justify-center rounded-[3px]', category.color)}>
+                      {Icon && <Icon className="h-3.5 w-3.5" strokeWidth={2.25} />}
+                    </span>
+                    {category.label}
+                    {count > 0 && <span className="tabular text-ink-600">{count}</span>}
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+
+        <div className="mt-14 border-t-2 border-ink-950 pt-6">
+          <h2 className="text-base font-bold text-ink-950">Built to be trusted</h2>
+          <ul className="mt-4 grid grid-cols-1 gap-x-10 gap-y-3 md:grid-cols-2">
+            {TRUST.map(({ icon: Icon, text }) => (
+              <li key={text} className="flex items-start gap-3 text-[0.9375rem] leading-relaxed text-ink-800">
+                <Icon aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0 text-ink-950" />
+                {text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="bg-signal-500">
+        <div className="mx-auto flex max-w-[1180px] flex-col items-start justify-between gap-6 px-5 py-14 sm:px-8 md:flex-row md:items-center lg:px-10">
+          <h2 className="font-display wdth-62 text-display-md font-black uppercase text-ink-950">
+            {data.items.length} items are on the board right now.
           </h2>
-          <p className="mb-8 text-lg text-slate-300">
-            Join RallyPoint and start engaging with your local community today
-          </p>
           <Link
-            href="/sign-up"
-            className="inline-block rounded-lg bg-orange-600 px-8 py-4 text-lg font-semibold text-white shadow-lg hover:bg-orange-700"
+            href={mock ? '/demo' : primaryCta.href}
+            className="inline-flex h-12 shrink-0 items-center gap-2 rounded-[3px] bg-ink-950 px-6 text-[0.9375rem] font-bold text-white transition-colors hover:bg-ink-800"
           >
-            Get Started Free
+            {mock ? 'Read the board' : primaryCta.label}
+            <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </Link>
-          <p className="mt-4 text-sm text-slate-400">
-            Already have an account?{' '}
-            <Link href="/sign-in" className="text-orange-400 hover:text-orange-300">
-              Sign in
-            </Link>
-          </p>
         </div>
       </section>
     </div>

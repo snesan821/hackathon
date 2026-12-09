@@ -1,66 +1,35 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
+import { ArrowRight } from 'lucide-react'
+import { HowItWorks } from '@/components/landing/HowItWorks'
+import { boardHref, isMockMode } from '@/lib/demo/mode'
+
+export const metadata: Metadata = { title: 'How it works' }
+export const dynamic = 'force-dynamic'
 
 export default function AboutPage() {
+  const mock = isMockMode()
+  const itemHref = (slug: string) => (mock ? '/demo/issues/' + slug : boardHref())
   return (
-    <div className="container mx-auto max-w-4xl px-4 py-16">
-      <h1 className="mb-6 text-4xl font-bold text-slate-900">How It Works</h1>
-      <p className="mb-12 text-lg text-slate-600">
-        RallyPoint makes civic participation accessible for everyone — especially
-        first-time voters and civic newcomers in the Tempe, Phoenix, and Maricopa County area.
-      </p>
+    <div className="mx-auto max-w-[1180px] px-5 py-14 sm:px-8 md:py-20 lg:px-10">
+      <header className="max-w-3xl">
+        <h1 className="font-display wdth-62 text-display-lg font-black uppercase text-ink-950">Know what your city is deciding before it&rsquo;s decided</h1>
+        <p className="mt-5 text-lg leading-relaxed text-ink-700">Made for first-time voters and anyone new to local government in Tempe, Phoenix and Maricopa County.</p>
+      </header>
 
-      <div className="space-y-12">
-        {[
-          {
-            step: '1',
-            title: 'Discover Local Issues',
-            description:
-              'Browse civic issues relevant to your neighborhood — from housing ordinances to school board decisions. Filter by category, jurisdiction, or deadline.',
-            icon: '🔍',
-          },
-          {
-            step: '2',
-            title: 'Understand What Matters',
-            description:
-              'AI-powered summaries break down complex policy documents into plain language. See who is affected, what changes, and why it matters — with links to original sources.',
-            icon: '💡',
-          },
-          {
-            step: '3',
-            title: 'Take Action',
-            description:
-              'Our progressive engagement ladder lets you start small and build up. Save issues, show support, share with friends, RSVP to hearings, or contact your representative.',
-            icon: '✊',
-          },
-          {
-            step: '4',
-            title: 'Track Your Impact',
-            description:
-              'See your civic participation history, track issues you care about, and watch community engagement grow over time.',
-            icon: '📊',
-          },
-        ].map((item) => (
-          <div key={item.step} className="flex gap-6">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-orange-100 text-2xl">
-              {item.icon}
-            </div>
-            <div>
-              <h2 className="mb-2 text-xl font-bold text-slate-900">
-                Step {item.step}: {item.title}
-              </h2>
-              <p className="text-slate-600">{item.description}</p>
-            </div>
-          </div>
-        ))}
-      </div>
+      <HowItWorks className="mt-12" now={new Date()} itemHref={itemHref} />
 
-      <div className="mt-16 rounded-xl bg-slate-50 p-8 text-center">
-        <h2 className="mb-4 text-2xl font-bold text-slate-900">Ready to get started?</h2>
+      <div className="mt-14 flex flex-col items-start justify-between gap-6 rounded-[4px] bg-ink-950 p-8 text-white md:flex-row md:items-center">
+        <div>
+          <h2 className="font-display wdth-62 text-4xl font-black uppercase leading-none">{mock ? 'See it with sample data' : 'Ready to get started?'}</h2>
+          <p className="mt-2 text-white/70">{mock ? 'No account needed. Every item on the demo board is fictional.' : 'Create an account and set your neighborhood.'}</p>
+        </div>
         <Link
-          href="/sign-up"
-          className="inline-block rounded-lg bg-orange-600 px-6 py-3 font-semibold text-white hover:bg-orange-700"
+          href={mock ? boardHref() : '/sign-up'}
+          className="inline-flex h-12 shrink-0 items-center gap-2 rounded-[3px] bg-signal-500 px-6 text-[0.9375rem] font-bold text-ink-950 hover:bg-signal-400"
         >
-          Join RallyPoint
+          {mock ? 'Open the demo' : 'Join RallyPoint'}
+          <ArrowRight aria-hidden="true" className="h-4 w-4" />
         </Link>
       </div>
     </div>

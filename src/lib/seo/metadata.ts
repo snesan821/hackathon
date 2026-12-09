@@ -3,7 +3,7 @@ import { Metadata } from 'next'
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://rallypoint.local'
 const SITE_NAME = 'RallyPoint'
 const SITE_DESCRIPTION =
-  'Discover, understand, and act on local civic issues that matter to you. Join your community in making a difference.'
+  'See what Tempe, Phoenix and Maricopa County are deciding, in plain words, with your next step before it closes.'
 
 export const defaultMetadata: Metadata = {
   metadataBase: new URL(SITE_URL),

@@ -11,9 +11,8 @@ export function initClaude() {
   return client
 }
 
-// Model to use for summarization
-const SUMMARIZATION_MODEL = 'claude-3-5-sonnet-20241022'
-const TOXICITY_MODEL = 'claude-3-haiku-20240307' // Faster, cheaper for toxicity checks
+const SUMMARIZATION_MODEL = process.env.ANTHROPIC_SUMMARY_MODEL || 'claude-sonnet-5-5'
+const TOXICITY_MODEL = process.env.ANTHROPIC_MODERATION_MODEL || 'claude-haiku-5-5'
 
 /**
  * Summarize a civic document using Claude AI

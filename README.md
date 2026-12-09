@@ -1,408 +1,119 @@
 # RallyPoint
 
-A civic engagement platform focused on Tempe, Phoenix, and Maricopa County, Arizona. RallyPoint helps students and community members discover, understand, and take action on local civic issues.
+**Local government, in plain words, for you and your agent.**
 
-Our platform helps underrepresented demographics discover local campaigns, petitions, and initiatives through a personalized feed that makes civic issues easy to understand. With AI summaries, recommendations, community updates, and impact tracking, it makes participation more accessible, social, and engaging.
+![RallyPoint: the board on desktop and an issue on a phone, with the one-line plugin install](docs/rallypoint-hero.png)
 
-## 🎯 Project Overview
+RallyPoint shows what Tempe, Phoenix and Maricopa County are deciding, in plain words, with the next step you can take before it closes. The same data is an MCP server and a Claude Code plugin, so your agent can find items, explain them and watch them for changes.
 
-RallyPoint is designed to make civic participation accessible and engaging. The platform features:
+Built at ASU's Claude Builder Club Hackathon in March 2026. Everything below runs on bundled sample data: no keys, no accounts. The sample items are fictional and say so.
 
-- **AI-Powered Summaries**: Claude AI breaks down complex civic documents into plain language
-- **Personalized Feed**: Issues relevant to your district and interests
-- **Action Ladder**: Progressive engagement from learning to taking action
-- **Community Discussion**: Structured, moderated conversations on civic issues
-- **Impact Tracking**: See the tangible results of your civic participation
-
-## 🏗️ Tech Stack
-
-- **Framework**: Next.js 14+ (App Router)
-- **Language**: TypeScript
-- **Database**: PostgreSQL with Prisma ORM
-- **Cache**: Redis (ioredis)
-- **Auth**: Clerk
-- **AI**: Claude (Anthropic)
-- **Styling**: Tailwind CSS + shadcn/ui
-- **State**: React Query (@tanstack/react-query)
-
-## 📁 Project Structure
-
-```
-src/
-├── app/                    # Next.js App Router pages & layouts
-│   ├── (auth)/             # Protected routes
-│   ├── (public)/           # Public routes
-│   ├── admin/              # Admin dashboard
-│   └── api/                # API route handlers
-├── components/
-│   ├── ui/                 # shadcn primitives
-│   ├── layout/             # App shell, navigation
-│   ├── civic/              # Issue cards, action ladder
-│   ├── community/          # Discussion components
-│   ├── maps/               # Map visualization
-│   └── onboarding/         # User onboarding flow
-├── lib/
-│   ├── db/                 # Prisma client
-│   ├── ai/                 # Claude integration
-│   ├── geo/                # Geocoding, district lookup
-│   ├── auth/               # Clerk helpers
-│   ├── moderation/         # Content moderation
-│   ├── cache/              # Redis client
-│   └── utils/              # Utilities
-├── hooks/                  # Custom React hooks
-├── types/                  # TypeScript types
-├── constants/              # App-wide constants
-└── styles/                 # Global styles
-
-prisma/
-├── schema.prisma           # Database schema
-└── seed.ts                 # Seed data
-```
-
-## 🚀 Getting Started
-
-### Prerequisites
-
-- Node.js 18+
-- PostgreSQL database
-- Redis instance
-- Clerk account (for authentication)
-- Anthropic API key (for Claude AI)
-
-### Installation
-
-1. **Install dependencies**:
+## Give your agent a city hall
 
 ```bash
-npm install
-# or
-pnpm install
+claude plugin install rallypoint --marketplace snesan821/hackathonrallypoint
 ```
 
-2. **Set up environment variables**:
+That adds the MCP server, a skill, the `/rallypoint:brief` command, and a one-line note at session start when something you watch has changed. On older Claude Code, add the marketplace first: `claude plugin marketplace add snesan821/hackathonrallypoint`, then `claude plugin install rallypoint@rallypoint`.
 
-Copy `.env.example` to `.env.local` and fill in your values:
+The server is one file with no dependencies (Node 20 or newer), so other clients can run it from a clone:
 
 ```bash
-cp .env.example .env.local
+# Codex, from the repo root
+codex mcp add rallypoint -- node "$PWD/plugins/rallypoint/server/rallypoint-mcp.mjs"
 ```
 
-**Required variables:**
-```env
-# Database
-DATABASE_URL="postgresql://postgres:password@localhost:5432/rallypoint"
-
-# Redis
-REDIS_URL="redis://localhost:6379"
-
-# Clerk Auth (get from https://dashboard.clerk.com)
-NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY="pk_test_..."
-CLERK_SECRET_KEY="sk_test_..."
-CLERK_WEBHOOK_SECRET="whsec_..."
-
-# Claude AI (get from https://console.anthropic.com)
-ANTHROPIC_API_KEY="sk-ant-..."
-
-# Application
-NEXT_PUBLIC_SITE_URL="http://localhost:3000"
-
-# Security (generate with: openssl rand -base64 32)
-SECURITY_SALT="your-random-32-char-string"
+```json
+// Cursor (.cursor/mcp.json) and other MCP clients
+{ "mcpServers": { "rallypoint": { "command": "node", "args": ["/path/to/hackathonrallypoint/plugins/rallypoint/server/rallypoint-mcp.mjs"] } } }
 ```
 
-**Optional variables:**
-```env
-# Rate limiting overrides
-RATE_LIMIT_COMMENTS_PER_HOUR=10
-RATE_LIMIT_ENGAGEMENTS_PER_MINUTE=30
+| Tool | What it does |
+| --- | --- |
+| `upcoming_deadlines` | Everything due in the next N days, soonest first, with the action to take. |
+| `find_items` | Search by place, topic, words, or how soon it closes. |
+| `get_item` | One item in full: plain summary, both sides, dates, every way to take part. |
+| `list_meetings` | Council and board meetings with agendas and how to comment. |
+| `watch` | Follow places, topics, words or items. Stored locally, shared by every agent. |
+| `check_updates` | Only what changed since you last asked, as old value → new value. |
+| `list_watches` | What you are following. |
+| `unwatch` | Stop following. |
 
-# Feature flags
-ENABLE_AI_SUMMARIES=true
-ENABLE_MODERATION=true
-ENABLE_FRAUD_DETECTION=true
+Watches are stored on your machine: `~/.rallypoint/watches.json`, or the plugin data folder inside Claude Code (set `RALLYPOINT_HOME` to choose). Every tool is read-only except `watch`, `unwatch` and `check_updates`, which only touch that file.
+
+### A recorded session
+
+Claude Code with the plugin, December 7, 2026, sample data, trimmed.
+
+> **You:** What is Tempe deciding in the next two weeks, and what should I do first? Then keep an eye on Tempe housing for me.
+>
+> *Tool calls: `upcoming_deadlines`, `find_items`, `get_item`, `list_meetings`, `watch`*
+>
+> First, decide whether you want to comment on the Apache Blvd apartments. Written comments are due Monday, Dec 14 at 5 PM Arizona time, 7 days from now.
+>
+> This is RallyPoint’s fictional sample data, so check the official Tempe meetings page before you act on any of it.
+>
+> The City Council is deciding whether to raise the height limit on three lots from 3 to 6 stories, allowing about 420 apartments. About 63 would rent below market for 30 years. […]
+>
+> Now watching Tempe housing. Two changes from the last 7 days: comment deadline Wed, Dec 9, 5 PM → Mon, Dec 14, 5 PM; public hearing added for Wed, Dec 16, 6 PM.
+
+The next session starts with what moved:
+
+```text
+RallyPoint: 1 new change on watched local items (sample data).
+
+Phoenix (w_3f9c21ab)
+- Document posted · Later evening buses on three routes · Staff report: Ridership estimates and cost by route.
 ```
 
-See `.env.example` for complete documentation of all environment variables.
+## Run the web app in one command
 
-3. **Set up the database**:
+Use Node 22.
 
 ```bash
-# Generate Prisma client
-npm run prisma:generate
-
-# Push schema to database
-npm run prisma:push
-
-# Seed with Arizona test data
-npm run prisma:seed
+git clone https://github.com/snesan821/hackathonrallypoint && cd hackathonrallypoint && corepack pnpm install --frozen-lockfile && corepack pnpm run dev:mock
 ```
 
-4. **Run the development server**:
+Open http://127.0.0.1:3000. Sample mode serves the landing, about and community pages, the board at `/demo`, each item, your wall and the agent page. Everything else redirects to the board.
+
+![Opening the demo, filtering to Tempe, tearing off two steps on an issue and seeing them pinned to the wall](docs/rallypoint-flow.gif)
+
+| Board | Your wall | For agents |
+| --- | --- | --- |
+| ![The board: filters by place and topic, flyers sorted by deadline, and a rail of recent changes](docs/screens/board-desktop.png) | ![Your wall: torn-off steps, what is coming up, and topics you show up for](docs/screens/wall-desktop.png) | ![The agent page: tools, a recorded session and install lines](docs/screens/agent-desktop.png) |
+
+| Board on a phone | An issue on a phone | Nothing found |
+| --- | --- | --- |
+| ![The board on a phone](docs/screens/board-phone.png) | ![An issue on a phone with days left to comment](docs/screens/issue-phone.png) | ![The empty search state on a phone](docs/screens/empty-phone.png) |
+
+## How it works
+
+Every item is a flyer on a community board: who decides it, what changes, who it affects, and the ways to take part as tear-off tabs, smallest step first. Tearing one off pins it to your wall. The design rules are in [DESIGN.md](DESIGN.md); the plan for this round is in [DIRECTION.md](DIRECTION.md).
+
+The full app uses location and interests to personalize an issue feed. Residents can read plain-language summaries, save and discuss issues, take action, and review participation history. PostgreSQL stores issues and activity. Redis caches reads.
+
+For the full app, copy [.env.example](.env.example) to `.env`. Configure PostgreSQL, Redis, and Clerk. Use `corepack pnpm run prisma:push` on a local database, then run `corepack pnpm run dev`. AI summaries and moderation use an Anthropic key.
+
+The optional TinyFish seed script resets the configured database. With `TINYFISH_API_KEY` blank, the script uses bundled civic data.
+
+## Checks
 
 ```bash
-npm run dev
+corepack pnpm run type-check
+corepack pnpm run lint
+corepack pnpm run test
+RALLYPOINT_MOCK_MODE=true corepack pnpm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to view the app.
+## Stack
 
-## 📊 Database Schema
+TypeScript, Next.js, React, Tailwind CSS, Prisma, PostgreSQL, Redis, Clerk, the Anthropic SDK, and the Model Context Protocol.
 
-The database includes 12 core models:
+## Team
 
-1. **User** - Platform users with roles and onboarding status
-2. **UserAddress** - Geocoded addresses with district mappings
-3. **UserInterest** - User's civic interest categories
-4. **CivicItem** - Civic issues, petitions, ordinances, etc.
-5. **SourceDocument** - Uploaded/linked documents
-6. **AISummary** - Claude-generated summaries
-7. **EngagementEvent** - User interactions (views, saves, support, etc.)
-8. **Comment** - Threaded discussions
-9. **ModerationFlag** - User-reported content
-10. **OrganizerUpdate** - Updates from issue organizers
-11. **AuditLog** - Append-only action log
-12. **FraudSignal** - Suspicious activity tracking
+- Sri Nesan (git author `snesan821`)
+- George J.
+- Allan Binu
+- Kaustav Kalra
 
-## 🧪 Seed Data
-
-The seed script (`prisma/seed.ts`) includes realistic Arizona test data:
-
-- 3 users (student, organizer, admin)
-- 8 civic items covering housing, transit, education, environment, etc.
-- AI summaries for 3 items
-- Sample engagements, comments, and organizer updates
-
-All data is specific to Tempe/Phoenix/Maricopa County.
-
-## 🗺️ Arizona-Specific Features
-
-- **Districts**: Tempe City Council, AZ Legislative, Congressional districts
-- **Jurisdictions**: City, County, State, Campus (ASU), School Districts
-- **Geocoding**: ZIP code to district mapping (upgradeable to PostGIS)
-- **Representatives**: Local elected officials contact info
-
-## 📝 Available Scripts
-
-```bash
-# Development
-pnpm dev             # Start development server (http://localhost:3000)
-pnpm build           # Build for production
-pnpm start           # Start production server
-pnpm lint            # Run ESLint
-
-# Database
-pnpm prisma:generate # Generate Prisma client
-pnpm prisma:push     # Push schema to database (development)
-pnpm prisma:migrate  # Run migrations (production)
-pnpm prisma:seed     # Seed database with Arizona test data
-pnpm prisma:studio   # Open Prisma Studio GUI
-
-# Type checking
-pnpm type-check      # Run TypeScript compiler check
-```
-
-### First-Time Setup Checklist
-
-1. ✅ Install PostgreSQL and Redis locally
-2. ✅ Create Clerk account and application
-3. ✅ Get Anthropic API key
-4. ✅ Copy `.env.example` to `.env.local` and fill in values
-5. ✅ Run `pnpm install`
-6. ✅ Run `pnpm prisma:generate`
-7. ✅ Run `pnpm prisma:push`
-8. ✅ Run `pnpm prisma:seed`
-9. ✅ Set up Clerk webhook for user sync
-10. ✅ Run `pnpm dev` and visit http://localhost:3000
-
-## 🔑 Key Features
-
-### AI Summarization
-
-Claude AI analyzes civic documents and generates:
-- Plain language summary (8th grade reading level)
-- Who's affected
-- What changes
-- Why it matters
-- Arguments for and against
-- Important dates
-- Next actions
-
-### Action Ladder
-
-Progressive engagement levels:
-1. View → 2. Save → 3. Share → 4. Comment → 5. Support → 6. Contact Rep → 7. RSVP → 8. Volunteer → 9. Sign → 10. Download Form
-
-### Moderation Pipeline
-
-- AI toxicity detection (Claude)
-- HTML sanitization
-- Rate limiting
-- Fraud detection
-- Manual moderation queue
-
-## 🛠️ Development Status
-
-**Completed Phases:**
-- ✅ Phase 0: Project scaffolding and configuration
-- ✅ Phase 1: Database schema (12 models) and seed data
-- ✅ Phase 2: TypeScript types, constants, utilities
-- ✅ Phase 3: Auth (Clerk) & Geo-validation
-- ✅ Phase 4: Claude AI integration (summarization + toxicity)
-- ✅ Phase 5: Core API routes (civic items, comments, users, admin)
-- ✅ Phase 6: UI components (cards, badges, action ladder, discussion)
-- ✅ Phase 7: Pages (Landing, Feed, Detail, Impact, Saved, Profile, Moderation)
-- ✅ Phase 8: Moderation pipeline, fraud detection, audit logging
-- ✅ Phase 9: Profile page with inline editing
-- ✅ Phase 10: Error boundaries, loading states, caching, security headers
-
-**Ready for local testing and deployment!**
-
-## 📖 Documentation
-
-### Core Documentation
-- `rallypoint-claude-code-prompts.md` - Detailed phase-by-phase build instructions
-- `CACHING_STRATEGY.md` - Complete caching architecture and invalidation patterns
-
-### API Documentation
-
-All API routes follow RESTful conventions and return standardized responses:
-
-```typescript
-// Success response
-{
-  success: true,
-  data: T,
-  pagination?: { page, pageSize, totalCount, totalPages }
-}
-
-// Error response
-{
-  success: false,
-  error: string
-}
-```
-
-**Public Routes:**
-- `GET /api/civic-items` - List civic items with filtering
-- `GET /api/civic-items/[slug]` - Get single civic item
-- `GET /api/civic-items/[slug]/comments` - Get comments
-
-**Authenticated Routes:**
-- `POST /api/civic-items/[slug]/engage` - Take engagement action
-- `POST /api/civic-items/[slug]/comments` - Post comment
-- `POST /api/comments/[id]/flag` - Flag comment for moderation
-- `GET /api/user/profile` - Get user profile
-- `PATCH /api/user/profile` - Update user profile
-- `GET /api/user/saved` - Get saved items
-- `GET /api/user/impact` - Get impact stats
-
-**Admin Routes** (require MODERATOR or ADMIN role):
-- `GET /api/admin/moderation` - Get moderation queue
-- `POST /api/admin/moderation` - Review flagged content
-
-### Architecture Highlights
-
-**Middleware Composition:**
-```typescript
-// Example: Authenticated + Validated + Rate Limited
-export const POST = compose(
-  withRateLimit((req, user) => `engage:${user?.id}`, 30, 60),
-  withValidation(engageSchema),
-  withAuth
-)(handler)
-```
-
-**Cache Invalidation:**
-```typescript
-// When civic item updates, invalidate all related caches
-await invalidateCivicItem(itemId, slug)
-// Invalidates: item cache, feed queries, trending, personalized feeds
-```
-
-**Moderation Pipeline:**
-```typescript
-// 4-tier toxicity scoring
-if (score < 0.3) → ACTIVE (auto-approve)
-if (score >= 0.3 && < 0.7) → ACTIVE (with suggestion)
-if (score >= 0.7 && < 0.9) → FLAGGED (manual review)
-if (score >= 0.9) → HIDDEN (auto-hide)
-```
-
-**Security Features:**
-- Comprehensive security headers (CSP, HSTS, X-Frame-Options, etc.)
-- Rate limiting with Redis sliding window
-- IP hashing with SHA-256 + salt for privacy
-- HTML sanitization on all user input
-- Zod validation on all API inputs
-- Role-based access control
-
-## 🚨 Troubleshooting
-
-### Common Issues
-
-**Database Connection Error:**
-```bash
-# Check PostgreSQL is running
-pg_isready
-
-# Verify DATABASE_URL format
-postgresql://USER:PASSWORD@HOST:PORT/DATABASE
-```
-
-**Redis Connection Error:**
-```bash
-# Check Redis is running
-redis-cli ping
-# Should return: PONG
-
-# Verify REDIS_URL format
-redis://localhost:6379
-```
-
-**Clerk Webhook 401:**
-- Verify `CLERK_WEBHOOK_SECRET` matches Clerk Dashboard > Webhooks
-- Ensure webhook endpoint is accessible (use ngrok for local testing)
-- Check webhook is set to `user.created` and `user.updated` events
-
-**Build Errors:**
-```bash
-# Clear Next.js cache
-rm -rf .next
-
-# Regenerate Prisma client
-pnpm prisma:generate
-
-# Clear node_modules and reinstall
-rm -rf node_modules pnpm-lock.yaml
-pnpm install
-```
-
-**Environment Validation Failed:**
-- Ensure all required variables in `.env.example` are set
-- Check for typos in variable names
-- Verify API keys are valid and not expired
-
-## 🤝 Contributing
-
-This is a civic engagement platform built for the community. Contributions are welcome!
-
-### Development Guidelines
-
-- Use TypeScript for all new code
-- Follow existing patterns for API routes and components
-- Add Zod schemas for all API inputs
-- Write descriptive commit messages
-- Test locally before pushing
-- Update documentation for new features
-
-## 📄 License
-
-ISC
-
-## 🙏 Acknowledgments
-
-Built for civic engagement in Tempe, Phoenix, and Maricopa County, Arizona.
-Powered by Claude AI, designed for first-time civic participants.
-
----
-
-**Note**: This project uses real Arizona geography and government structure, but seed data is fictional and for testing purposes only.
+part of Drumlin Commons · installs and custom builds: [drumlinlabs.si](https://drumlinlabs.si/?ref=gh-rallypoint)

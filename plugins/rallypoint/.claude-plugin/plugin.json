@@ -1,0 +1,18 @@
+{
+  "name": "rallypoint",
+  "version": "0.2.0",
+  "description": "Local government for your agent: find, explain and watch what Tempe, Phoenix and Maricopa County are deciding, with every way to take part.",
+  "author": {
+    "name": "Sri Nesan",
+    "url": "https://github.com/snesan821"
+  },
+  "homepage": "https://github.com/snesan821/hackathonrallypoint",
+  "repository": "https://github.com/snesan821/hackathonrallypoint",
+  "keywords": [
+    "civic",
+    "local-government",
+    "mcp",
+    "arizona",
+    "city-council"
+  ]
+}

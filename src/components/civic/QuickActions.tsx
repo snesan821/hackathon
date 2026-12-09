@@ -2,8 +2,9 @@
 
 import { useState } from 'react'
 import { Bookmark, Share2, Heart } from 'lucide-react'
+import { toast } from 'sonner'
 import { cn } from '@/lib/utils/cn'
-import { EngagementAction } from '@prisma/client'
+import type { EngagementAction } from '@prisma/client'
 
 interface QuickActionsProps {
   civicItemId: string
@@ -14,136 +15,90 @@ interface QuickActionsProps {
   className?: string
 }
 
-export function QuickActions({
-  civicItemId,
-  civicItemSlug,
-  currentSupport,
-  userActions = [],
-  onEngage,
-  className,
-}: QuickActionsProps) {
-  const [optimisticActions, setOptimisticActions] = useState<Set<EngagementAction>>(
-    new Set(userActions)
-  )
-  const [optimisticSupport, setOptimisticSupport] = useState(currentSupport)
-  const [isLoading, setIsLoading] = useState<EngagementAction | null>(null)
+const button =
+  'inline-flex h-9 items-center gap-1.5 rounded-[3px] px-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60'
 
-  const hasSupported = optimisticActions.has('SUPPORT')
-  const hasSaved = optimisticActions.has('SAVE')
+export function QuickActions({ civicItemSlug, currentSupport, userActions = [], onEngage, className }: QuickActionsProps) {
+  const [actions, setActions] = useState<Set<EngagementAction>>(new Set(userActions))
+  const [support, setSupport] = useState(currentSupport)
+  const [pending, setPending] = useState<EngagementAction | null>(null)
 
-  const handleAction = async (action: EngagementAction) => {
-    if (!onEngage || isLoading) return
+  const supported = actions.has('SUPPORT')
+  const saved = actions.has('SAVE')
 
-    setIsLoading(action)
-
-    // Optimistic update
-    const newActions = new Set(optimisticActions)
-    if (action === 'SUPPORT') {
-      if (hasSupported) {
-        newActions.delete('SUPPORT')
-        setOptimisticSupport((prev) => prev - 1)
+  const run = async (action: EngagementAction) => {
+    if (!onEngage || pending) return
+    setPending(action)
+    const next = new Set(actions)
+    if (action === 'SUPPORT' || action === 'UNSUPPORT') {
+      if (supported) {
+        next.delete('SUPPORT')
+        setSupport((value) => value - 1)
       } else {
-        newActions.add('SUPPORT')
-        setOptimisticSupport((prev) => prev + 1)
+        next.add('SUPPORT')
+        setSupport((value) => value + 1)
       }
     } else if (action === 'SAVE') {
-      if (hasSaved) {
-        newActions.delete('SAVE')
-      } else {
-        newActions.add('SAVE')
-      }
+      if (saved) next.delete('SAVE')
+      else next.add('SAVE')
     }
-    setOptimisticActions(newActions)
-
+    setActions(next)
     try {
       await onEngage(action)
-    } catch (error) {
-      // Revert on error
-      setOptimisticActions(new Set(userActions))
-      setOptimisticSupport(currentSupport)
-      console.error('Engagement action failed:', error)
+    } catch {
+      setActions(new Set(userActions))
+      setSupport(currentSupport)
+      toast.error('That did not go through. Try again.')
     } finally {
-      setIsLoading(null)
+      setPending(null)
     }
   }
 
-  const handleShare = async () => {
-    const url = `${window.location.origin}/issues/${civicItemSlug}`
-
-    // Try native share API first
+  const share = async () => {
+    const url = window.location.origin + '/issues/' + civicItemSlug
     if (navigator.share) {
       try {
-        await navigator.share({
-          title: 'Check out this civic issue',
-          url,
-        })
-      } catch (error) {
-        // User cancelled or share failed
-        console.log('Share cancelled')
+        await navigator.share({ title: 'A local issue on RallyPoint', url })
+      } catch {
+        // The person closed the share sheet.
       }
-    } else {
-      // Fallback: copy to clipboard
-      try {
-        await navigator.clipboard.writeText(url)
-        alert('Link copied to clipboard!')
-      } catch (error) {
-        console.error('Failed to copy link:', error)
-      }
+      return
+    }
+    try {
+      await navigator.clipboard.writeText(url)
+      toast.success('Link copied')
+    } catch {
+      toast.error('Could not copy the link')
     }
   }
 
   return (
-    <div className={cn('flex items-center gap-2', className)}>
-      {/* Save button */}
+    <div className={cn('flex items-center gap-1.5', className)}>
       <button
-        onClick={() => handleAction('SAVE')}
-        disabled={isLoading === 'SAVE'}
-        className={cn(
-          'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-all',
-          'hover:scale-105 active:scale-95',
-          hasSaved
-            ? 'bg-orange-100 text-orange-700 hover:bg-orange-200'
-            : 'bg-slate-100 text-slate-700 hover:bg-slate-200',
-          isLoading === 'SAVE' && 'opacity-50 cursor-not-allowed'
-        )}
-        title={hasSaved ? 'Unsave' : 'Save for later'}
+        type="button"
+        onClick={() => run('SAVE')}
+        disabled={pending === 'SAVE'}
+        aria-pressed={saved}
+        aria-label={saved ? 'Saved. Remove from saved' : 'Save for later'}
+        className={cn(button, saved ? 'bg-ink-950 text-white' : 'bg-ink-100 text-ink-900 hover:bg-ink-200')}
       >
-        <Bookmark
-          className={cn('h-4 w-4', hasSaved && 'fill-current')}
-        />
-        <span className="hidden sm:inline">{hasSaved ? 'Saved' : 'Save'}</span>
+        <Bookmark aria-hidden="true" className={cn('h-4 w-4', saved && 'fill-current')} />
+        <span className="hidden sm:inline">{saved ? 'Saved' : 'Save'}</span>
       </button>
-
-      {/* Share button */}
-      <button
-        onClick={handleShare}
-        className={cn(
-          'inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-medium text-slate-700 transition-all',
-          'hover:scale-105 hover:bg-slate-200 active:scale-95'
-        )}
-        title="Share"
-      >
-        <Share2 className="h-4 w-4" />
+      <button type="button" onClick={share} aria-label="Share" className={cn(button, 'bg-ink-100 text-ink-900 hover:bg-ink-200')}>
+        <Share2 aria-hidden="true" className="h-4 w-4" />
         <span className="hidden sm:inline">Share</span>
       </button>
-
-      {/* Support button */}
       <button
-        onClick={() => handleAction(hasSupported ? 'UNSUPPORT' : 'SUPPORT')}
-        disabled={isLoading === 'SUPPORT'}
-        className={cn(
-          'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-all',
-          'hover:scale-105 active:scale-95',
-          hasSupported
-            ? 'bg-orange-600 text-white hover:bg-orange-700'
-            : 'bg-orange-100 text-orange-700 hover:bg-orange-200',
-          isLoading === 'SUPPORT' && 'opacity-50 cursor-not-allowed'
-        )}
-        title={hasSupported ? 'Unsupport' : 'Show support'}
+        type="button"
+        onClick={() => run(supported ? 'UNSUPPORT' : 'SUPPORT')}
+        disabled={pending === 'SUPPORT' || pending === 'UNSUPPORT'}
+        aria-pressed={supported}
+        aria-label={(supported ? 'Supported, ' : 'Support, ') + support.toLocaleString() + ' supporters'}
+        className={cn(button, supported ? 'bg-signal-500 text-ink-950' : 'bg-signal-50 text-signal-800 hover:bg-signal-100')}
       >
-        <Heart className={cn('h-4 w-4', hasSupported && 'fill-current')} />
-        <span className="font-semibold">{optimisticSupport.toLocaleString()}</span>
-        <span className="hidden sm:inline">{hasSupported ? 'Supported' : 'Support'}</span>
+        <Heart aria-hidden="true" className={cn('h-4 w-4', supported && 'fill-current')} />
+        <span className="tabular">{support.toLocaleString()}</span>
       </button>
     </div>
   )
