@@ -11,10 +11,10 @@ Built at ASU's Claude Builder Club Hackathon in March 2026. Everything below run
 ## Give your agent a city hall
 
 ```bash
-claude plugin install rallypoint --marketplace snesan821/hackathonrallypoint
+claude plugin install rallypoint --marketplace snesan821/hackathon
 ```
 
-That adds the MCP server, a skill, the `/rallypoint:brief` command, and a one-line note at session start when something you watch has changed. On older Claude Code, add the marketplace first: `claude plugin marketplace add snesan821/hackathonrallypoint`, then `claude plugin install rallypoint@rallypoint`.
+That adds the MCP server, a skill, the `/rallypoint:brief` command, and a one-line note at session start when something you watch has changed. On older Claude Code, add the marketplace first: `claude plugin marketplace add snesan821/hackathon`, then `claude plugin install rallypoint@rallypoint`.
 
 The server is one file with no dependencies (Node 20 or newer), so other clients can run it from a clone:
 
@@ -71,7 +71,7 @@ Phoenix (w_3f9c21ab)
 Use Node 22.
 
 ```bash
-git clone https://github.com/snesan821/hackathonrallypoint && cd hackathonrallypoint && corepack pnpm install --frozen-lockfile && corepack pnpm run dev:mock
+git clone https://github.com/snesan821/hackathon && cd hackathonrallypoint && corepack pnpm install --frozen-lockfile && corepack pnpm run dev:mock
 ```
 
 Open http://127.0.0.1:3000. Sample mode serves the landing, about and community pages, the board at `/demo`, each item, your wall and the agent page. Everything else redirects to the board.

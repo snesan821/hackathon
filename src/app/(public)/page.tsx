@@ -111,7 +111,7 @@ export default function LandingPage() {
               last asked, in Claude Code, Codex, Cursor or any MCP client.
             </p>
             <Link
-              href={mock ? '/demo/agent' : 'https://github.com/snesan821/hackathonrallypoint#connect-your-agent'}
+              href={mock ? '/demo/agent' : 'https://github.com/snesan821/hackathon#connect-your-agent'}
               className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-signal-400 hover:text-signal-300"
             >
               See a real session and every install line

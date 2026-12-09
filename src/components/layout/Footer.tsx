@@ -30,7 +30,7 @@ export function Footer() {
               ))}
               <li>
                 <a
-                  href="https://github.com/snesan821/hackathonrallypoint"
+                  href="https://github.com/snesan821/hackathon"
                   className="inline-flex h-10 items-center font-medium text-white/80 hover:text-white"
                 >
                   Source on GitHub

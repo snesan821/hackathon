@@ -16,7 +16,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/snesan821/hackathonrallypoint.git",
+    "url": "git+https://github.com/snesan821/hackathon.git",
     "directory": "plugins/rallypoint/server"
   }
 }

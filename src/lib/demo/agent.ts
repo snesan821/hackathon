@@ -1,6 +1,6 @@
 /** Install lines and a recorded agent session, shared by the demo page and the README. */
 
-export const REPO = 'snesan821/hackathonrallypoint'
+export const REPO = 'snesan821/hackathon'
 
 const SERVER_PATH = 'plugins/rallypoint/server/rallypoint-mcp.mjs'
 
